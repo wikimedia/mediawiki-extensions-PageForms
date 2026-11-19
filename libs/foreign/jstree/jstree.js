@@ -4,10 +4,9 @@
 	if (typeof define === 'function' && define.amd) {
 		define(['jquery'], factory);
 	}
-	// Commented out for Page Forms.
-	// else if(typeof module !== 'undefined' && module.exports) {
-	// 	module.exports = factory(require('jquery'));
-	// }
+	else if(typeof module !== 'undefined' && module.exports) {
+		module.exports = factory(require('jquery'));
+	}
 	else {
 		factory(jQuery);
 	}

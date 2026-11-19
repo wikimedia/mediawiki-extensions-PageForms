@@ -225,6 +225,7 @@
 		},
 		"ext.pageforms.jstree": {
 			"scripts": [
+				"libs/PF_jstree.js",
 				"libs/foreign/jstree/jstree.js",
 				"libs/PF_tree.js"
 			],
