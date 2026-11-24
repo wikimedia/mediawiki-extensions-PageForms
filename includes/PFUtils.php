@@ -13,8 +13,11 @@ use MediaWiki\Linker\LinkRenderer;
 use MediaWiki\Linker\LinkTarget;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Output\OutputPage;
+use MediaWiki\Parser\PPFrame;
+use MediaWiki\Parser\PPTemplateFrame_Hash;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Title\Title;
+use MediaWiki\User\User;
 use Wikimedia\Rdbms\DBConnRef;
 use Wikimedia\Rdbms\IReadableDatabase;
 
@@ -100,6 +103,52 @@ class PFUtils {
 		} else {
 			return $namespace . $title->getPartialURL();
 		}
+	}
+
+	/**
+	 * Check a user right on a page with RIGOR_SECURE: rights, blocks
+	 * and protection. Does not check rate limits.
+	 *
+	 * @param string $action
+	 * @param User $user
+	 * @param Title $title
+	 * @return bool
+	 */
+	public static function userCanSecurely( string $action, User $user, Title $title ): bool {
+		$permissionManager = MediaWikiServices::getInstance()->getPermissionManager();
+		if ( method_exists( $permissionManager, 'getPermissionStatus' ) ) {
+			// MW 1.43+
+			return $permissionManager->getPermissionStatus(
+				$action, $user, $title, $permissionManager::RIGOR_SECURE
+			)->isOK();
+		}
+		// MW < 1.43
+		return !$permissionManager->getPermissionErrors(
+			$action, $user, $title, $permissionManager::RIGOR_SECURE
+		);
+	}
+
+	/**
+	 * Get the users who last edited the templates that contain a
+	 * parser function call, from the innermost template to the outermost.
+	 *
+	 * @param Parser $parser
+	 * @param PPFrame $frame
+	 * @return string[] User names; empty if the call is in the page text
+	 */
+	public static function getTemplateAuthorNames( Parser $parser, PPFrame $frame ): array {
+		$authorNames = [];
+		while ( $frame instanceof PPTemplateFrame_Hash ) {
+			if ( $frame->title ) {
+				$templateRevision = $parser->fetchCurrentRevisionRecordOfTitle( $frame->title );
+				$templateAuthor = $templateRevision ? $templateRevision->getUser( RevisionRecord::RAW ) : null;
+				if ( $templateAuthor ) {
+					$authorNames[] = $templateAuthor->getName();
+				}
+			}
+			$frame = $frame->parent;
+		}
+		return array_values( array_unique( $authorNames ) );
 	}
 
 	/**

@@ -12,6 +12,7 @@
 
 use MediaWiki\Html\Html;
 use MediaWiki\Page\WikiPageFactory;
+use MediaWiki\Permissions\PermissionStatus;
 use MediaWiki\Title\Title;
 
 /**
@@ -47,6 +48,7 @@ class PFCreateClass extends SpecialPage {
 	}
 
 	private function createAllPages() {
+		$this->checkReadOnly();
 		$out = $this->getOutput();
 		$req = $this->getRequest();
 		$user = $this->getUser();
@@ -119,6 +121,7 @@ class PFCreateClass extends SpecialPage {
 				$full_text = PFCreateProperty::createPropertyText( $property_type, $allowed_values );
 				$params = [
 					'user_id' => $user->getId(),
+					'requesters' => [ $user->getName() ],
 					'page_text' => $full_text,
 					'edit_summary' => $this->msg( 'pf_createproperty_editsummary', $property_type )->inContentLanguage()->text()
 				];
@@ -135,14 +138,15 @@ class PFCreateClass extends SpecialPage {
 			$full_text = PFCreateProperty::createPropertyText( $property_type, $allowed_values );
 			$params = [
 				'user_id' => $user->getId(),
+				'requesters' => [ $user->getName() ],
 				'page_text' => $full_text,
 				'edit_summary' => $this->msg( 'pf_createproperty_editsummary', $property_type )->inContentLanguage()->text()
 			];
 			$jobs[] = new PFCreatePageJob( $property_title, $params );
 		}
 
-		// Create the template, and save it (might as well save
-		// one page, instead of just creating jobs for all of them).
+		// Create the template text. The page is saved after the
+		// permission checks below.
 		$template_format = $req->getVal( "template_format" );
 		$pfTemplate = new PFTemplate( $template_name, $fields );
 		if ( defined( 'CARGO_VERSION' ) && $use_cargo ) {
@@ -158,9 +162,7 @@ class PFCreateClass extends SpecialPage {
 		$full_text = $pfTemplate->createText();
 
 		$template_title = Title::makeTitleSafe( NS_TEMPLATE, $template_name );
-		$template_page = $this->wikiPageFactory->newFromTitle( $template_title );
-		$edit_summary = '';
-		PFCreatePageJob::createOrModifyPage( $template_page, $full_text, $edit_summary, $user );
+		$template_text = $full_text;
 
 		// Create the form, and make a job for it.
 		if ( $form_name != '' ) {
@@ -190,6 +192,7 @@ class PFCreateClass extends SpecialPage {
 			$full_text = $form->createMarkup();
 			$params = [
 				'user_id' => $user->getId(),
+				'requesters' => [ $user->getName() ],
 				'page_text' => $full_text
 			];
 			$jobs[] = new PFCreatePageJob( $form_title, $params );
@@ -201,10 +204,30 @@ class PFCreateClass extends SpecialPage {
 			$category_title = Title::makeTitleSafe( NS_CATEGORY, $category_name );
 			$params = [
 				'user_id' => $user->getId(),
+				'requesters' => [ $user->getName() ],
 				'page_text' => $full_text
 			];
 			$jobs[] = new PFCreatePageJob( $category_title, $params );
 		}
+
+		$titlesToWrite = [ $template_title ];
+		foreach ( $jobs as $job ) {
+			$titlesToWrite[] = $job->getTitle();
+		}
+		foreach ( $titlesToWrite as $titleToWrite ) {
+			$actions = $titleToWrite->exists() ? [ 'edit' ] : [ 'edit', 'create' ];
+			foreach ( $actions as $action ) {
+				$permissionStatus = PermissionStatus::newEmpty();
+				if ( !$user->authorizeWrite( $action, $titleToWrite, $permissionStatus ) ) {
+					throw new PermissionsError( $action, $permissionStatus );
+				}
+			}
+		}
+
+		// Save the template now (might as well save one page,
+		// instead of just creating jobs for all of them).
+		$template_page = $this->wikiPageFactory->newFromTitle( $template_title );
+		PFCreatePageJob::createOrModifyPage( $template_page, $template_text, '', $user );
 
 		$this->jobQueueGroup->push( $jobs );
 

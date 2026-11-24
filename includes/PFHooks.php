@@ -126,7 +126,7 @@ class PFHooks {
 		$parser->setFunctionHook( 'default_form', [ 'PFDefaultForm', 'run' ] );
 		$parser->setFunctionHook( 'forminput', [ 'PFFormInputParserFunction', 'run' ] );
 		$parser->setFunctionHook( 'formlink', [ 'PFFormLink', 'run' ] );
-		$parser->setFunctionHook( 'formredlink', [ 'PFFormRedLink', 'run' ] );
+		$parser->setFunctionHook( 'formredlink', [ 'PFFormRedLink', 'runWithFrame' ], Parser::SFH_OBJECT_ARGS );
 		$parser->setFunctionHook( 'queryformlink', [ 'PFQueryFormLink', 'run' ] );
 		$parser->setFunctionHook( 'arraymap', [ 'PFArrayMap', 'run' ], Parser::SFH_OBJECT_ARGS );
 		$parser->setFunctionHook( 'arraymaptemplate', [ 'PFArrayMapTemplate', 'run' ], Parser::SFH_OBJECT_ARGS );
@@ -135,7 +135,7 @@ class PFHooks {
 		$parser->setFunctionHook( 'autoedit_rating', [ 'PFAutoEditRating', 'run' ] );
 		$parser->setFunctionHook( 'template_params', [ 'PFTemplateParams', 'run' ] );
 		$parser->setFunctionHook( 'template_display', [ 'PFTemplateDisplay', 'run' ], Parser::SFH_OBJECT_ARGS );
-		$parser->setFunctionHook( 'page_name_formula', [ 'PFPageNameFormula', 'run' ] );
+		$parser->setFunctionHook( 'page_name_formula', [ 'PFPageNameFormula', 'run' ], Parser::SFH_OBJECT_ARGS );
 	}
 
 	/**
@@ -564,14 +564,46 @@ class PFHooks {
 		$newTitle = \MediaWiki\Title\Title::newFromText( $generated_page_name );
 
 		if ( $newTitle && !$newTitle->equals( $title ) && !$newTitle->exists() ) {
+			$userFactory = \MediaWiki\MediaWikiServices::getInstance()->getUserFactory();
+			$authority = $userFactory->newFromUserIdentity( $user );
+			// The authors of the templates that hold the formula must also be able to move the page.
+			$usersToCheck = [ $authority ];
+			$templateAuthorNames = $parserOutput->getExtensionData( 'PFPageNameFormulaTemplateAuthors' ) ?? [];
+			foreach ( $templateAuthorNames as $templateAuthorName ) {
+				$usersToCheck[] = $userFactory->newFromName(
+					$templateAuthorName, \MediaWiki\User\UserFactory::RIGOR_NONE
+				);
+			}
+			foreach ( $usersToCheck as $userToCheck ) {
+				if ( !$userToCheck || !self::userCanMovePage( $userToCheck, $title, $newTitle ) ) {
+					wfDebugLog( 'PageForms', 'Page name formula: "' . ( $userToCheck ? $userToCheck->getName() : '' ) .
+						'" cannot move "' . $title->getPrefixedText() . '"; page not moved.' );
+					return;
+				}
+			}
+
 			try {
 				$movePageFactory = \MediaWiki\MediaWikiServices::getInstance()->getMovePageFactory();
 				$movePage = $movePageFactory->newMovePage( $title, $newTitle );
-				$userFactory = \MediaWiki\MediaWikiServices::getInstance()->getUserFactory();
-				$authority = $userFactory->newFromUserIdentity( $user );
 				$movePage->moveIfAllowed( $authority, wfMessage( 'pf-automatic-rename' )->text(), true );
 			} catch ( \Exception ) {
 			}
 		}
+	}
+
+	/**
+	 * @param \MediaWiki\User\User $user
+	 * @param \MediaWiki\Title\Title $oldTitle
+	 * @param \MediaWiki\Title\Title $newTitle
+	 * @return bool
+	 */
+	private static function userCanMovePage(
+		\MediaWiki\User\User $user, \MediaWiki\Title\Title $oldTitle, \MediaWiki\Title\Title $newTitle
+	): bool {
+		return PFUtils::userCanSecurely( 'move', $user, $oldTitle ) &&
+			PFUtils::userCanSecurely( 'edit', $user, $oldTitle ) &&
+			PFUtils::userCanSecurely( 'move-target', $user, $newTitle ) &&
+			PFUtils::userCanSecurely( 'edit', $user, $newTitle ) &&
+			PFUtils::userCanSecurely( 'create', $user, $newTitle );
 	}
 }

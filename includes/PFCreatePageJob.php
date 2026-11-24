@@ -7,6 +7,8 @@
 
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Title\Title;
+use MediaWiki\User\User;
+use MediaWiki\User\UserFactory;
 
 /**
  * Background job to create a new page, for use by the 'CreateClass' special
@@ -42,23 +44,68 @@ class PFCreatePageJob extends Job {
 
 		$pageText = $this->params['page_text'];
 		$editSummary = $this->params['edit_summary'] ?? '';
-		$user = MediaWikiServices::getInstance()->getUserFactory()->newFromId( $this->params['user_id'] );
+		$userFactory = MediaWikiServices::getInstance()->getUserFactory();
+		$user = $userFactory->newFromId( $this->params['user_id'] );
 
-		self::createOrModifyPage( $wikiPage, $pageText, $editSummary, $user );
+		// The job can save as another user, for example $wgPageFormsAutoCreateUser.
+		// Thus, also check the users who asked for the change.
+		$usersToCheck = [ $user ];
+		$requesterNames = $this->params['requesters'] ?? [];
+		if ( !$requesterNames ) {
+			wfDebugLog( 'PageForms', 'pageFormsCreatePage: no requester for "' .
+				$this->title->getPrefixedText() . '"; page not saved.' );
+			return true;
+		}
+		foreach ( $requesterNames as $requesterName ) {
+			$requester = $userFactory->newFromName( $requesterName, UserFactory::RIGOR_NONE );
+			if ( $requester === null ) {
+				wfDebugLog( 'PageForms', 'pageFormsCreatePage: invalid requester for "' .
+					$this->title->getPrefixedText() . '"; page not saved.' );
+				return true;
+			}
+			$usersToCheck[] = $requester;
+		}
+		foreach ( $usersToCheck as $userToCheck ) {
+			if ( !self::userCanWritePage( $userToCheck, $this->title ) ) {
+				wfDebugLog( 'PageForms', 'pageFormsCreatePage: "' . $userToCheck->getName() .
+					'" cannot edit "' . $this->title->getPrefixedText() . '"; page not saved.' );
+				return true;
+			}
+		}
+
+		$flags = empty( $this->params['create_only'] ) ? 0 : EDIT_NEW;
+		self::createOrModifyPage( $wikiPage, $pageText, $editSummary, $user, $flags );
 
 		return true;
 	}
 
-	public static function createOrModifyPage( $wikiPage, $pageText, $editSummary, $user ) {
+	/**
+	 * Check edit rights, blocks and protection for a page, and create
+	 * rights if the page does not exist. Does not check rate limits.
+	 *
+	 * @param User $user
+	 * @param Title $title
+	 * @return bool
+	 */
+	public static function userCanWritePage( User $user, Title $title ): bool {
+		$actions = $title->exists( IDBAccessObject::READ_LATEST ) ? [ 'edit' ] : [ 'edit', 'create' ];
+		foreach ( $actions as $action ) {
+			if ( !PFUtils::userCanSecurely( $action, $user, $title ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	public static function createOrModifyPage( $wikiPage, $pageText, $editSummary, $user, $flags = 0 ) {
 		$newContent = new WikitextContent( $pageText );
 
 		// It's strange that doEditContent() doesn't automatically
 		// attach the 'bot' flag when the user is a bot...
 		// @TODO - is all this code still necessary?
-		$flags = 0;
 		$permissionManager = MediaWikiServices::getInstance()->getPermissionManager();
 		if ( $permissionManager->userHasRight( $user, 'bot' ) ) {
-			$flags = EDIT_FORCE_BOT;
+			$flags |= EDIT_FORCE_BOT;
 		}
 
 		$updater = $wikiPage->newPageUpdater( $user );

@@ -11,4 +11,22 @@
 
 class PFFormRedLink extends PFFormLink {
 
+	/**
+	 * Called with Parser::SFH_OBJECT_ARGS, so that "create page" can
+	 * find the templates that hold the call.
+	 *
+	 * @param Parser $parser
+	 * @param PPFrame $frame
+	 * @param array $args
+	 * @return array
+	 */
+	public static function runWithFrame( Parser $parser, PPFrame $frame, array $args ) {
+		$params = [];
+		foreach ( $args as $arg ) {
+			$params[] = trim( $frame->expand( $arg ) );
+		}
+		$str = self::createFormLink( $parser, $params, $frame );
+		return [ $str, 'noparse' => true, 'isHTML' => true ];
+	}
+
 }

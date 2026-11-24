@@ -1,7 +1,9 @@
 <?php
 
+use MediaWiki\Context\DerivativeContext;
 use MediaWiki\Linker\LinkRenderer;
 use MediaWiki\MediaWikiServices;
+use MediaWiki\Request\FauxRequest;
 use MediaWiki\Title\Title;
 use Wikimedia\Parsoid\Utils\ContentUtils;
 use Wikimedia\Parsoid\Utils\DOMCompat;
@@ -38,7 +40,13 @@ class PFFormLinker {
 		return $props[$pageID]['PFDefaultForm'] ?? $props[$pageID]['SFDefaultForm'] ?? null;
 	}
 
-	public static function createPageWithForm( $title, $formName, $inQueryArr ) {
+	/**
+	 * @param Title $title
+	 * @param string $formName
+	 * @param array $inQueryArr
+	 * @param string[] $requesterNames Users who must be allowed to create the page
+	 */
+	public static function createPageWithForm( $title, $formName, $inQueryArr, array $requesterNames = [] ) {
 		/** @var PFFormPrinter $wgPageFormsFormPrinter */
 		global $wgPageFormsFormPrinter;
 
@@ -49,9 +57,12 @@ class PFFormLinker {
 		// Allow outside code to set/change the preloaded text.
 		MediaWikiServices::getInstance()->getHookContainer()->run( 'PageForms::EditFormPreloadText', [ &$preloadContent, $title, $formTitle ] );
 
+		// Do not let values from the current web request go into the page.
+		$context = new DerivativeContext( RequestContext::getMain() );
+		$context->setRequest( new FauxRequest() );
 		[ $formText, $pageText, $formPageTitle, $generatedPageName ] =
 			$wgPageFormsFormPrinter->formHTML(
-				RequestContext::getMain(), $formDefinition, false, false, null, $preloadContent,
+				$context, $formDefinition, false, false, null, $preloadContent,
 				'Some very long page name that will hopefully never get created ABCDEF123',
 				null, PFFormPrinter::CONTEXT_AUTOCREATE, $inQueryArr
 			);
@@ -68,6 +79,8 @@ class PFFormLinker {
 			}
 		}
 		$params['user_id'] = $userID;
+		$params['requesters'] = $requesterNames;
+		$params['create_only'] = true;
 		$params['page_text'] = $pageText;
 		$job = new PFCreatePageJob( $title, $params );
 		MediaWikiServices::getInstance()->getJobQueueGroup()->push( $job );

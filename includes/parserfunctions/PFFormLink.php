@@ -2,6 +2,7 @@
 
 use MediaWiki\Html\Html;
 use MediaWiki\MediaWikiServices;
+use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Title\Title;
 
 /**
@@ -48,7 +49,13 @@ class PFFormLink {
 		return [ $str, 'noparse' => true, 'isHTML' => true ];
 	}
 
-	protected static function createFormLink( Parser $parser, $params ) {
+	/**
+	 * @param Parser $parser
+	 * @param string[] $params
+	 * @param PPFrame|null $frame
+	 * @return string
+	 */
+	protected static function createFormLink( Parser $parser, $params, ?PPFrame $frame = null ) {
 		// Set defaults.
 		$inFormName = $inLinkStr = $inExistingPageLinkStr = $inLinkType =
 			$inTooltip = $inTargetName = '';
@@ -132,12 +139,14 @@ class PFFormLink {
 
 		// If "red link only" was specified, and a target page was
 		// specified, and it exists, just link to the page.
+		$targetTitle = null;
 		if ( $inTargetName != '' ) {
-			// Call urldecode() on it, in case the target was
+			// Call rawurldecode() on it, in case the target was
 			// set via {{PAGENAMEE}}, and the page name contains
 			// an apostrophe or other unusual character.
-			$targetTitle = Title::newFromText( urldecode( $inTargetName ) );
-			$targetPageExists = ( $targetTitle != '' && $targetTitle->exists() );
+			// Do not use urldecode(): it changes "+" to a space.
+			$targetTitle = Title::newFromText( rawurldecode( $inTargetName ) );
+			$targetPageExists = ( $targetTitle !== null && $targetTitle->exists() );
 		} else {
 			$targetPageExists = false;
 		}
@@ -153,11 +162,23 @@ class PFFormLink {
 		// The page doesn't exist, so if 'create page' was
 		// specified, create the page now.
 		if ( $className == 'PFFormRedLink' &&
-			$inCreatePage && $inTargetName != '' &&
+			$inCreatePage && $targetTitle !== null &&
 			// Skip if we're not looking at the current revision of this page.
 			$parser->getRevisionRecordObject()->isCurrent() ) {
-			$targetTitle = Title::newFromText( $inTargetName );
-			PFFormLinker::createPageWithForm( $targetTitle, $inFormName, $inQueryArr );
+			// The user who saved this revision, the user who caused this
+			// parse and the authors of the templates that hold the call
+			// must all be able to create the page.
+			$revisionAuthor = $parser->getRevisionRecordObject()->getUser( RevisionRecord::RAW );
+			$requesterNames = [ $parser->getUserIdentity()->getName() ];
+			if ( $frame ) {
+				$requesterNames = array_merge( $requesterNames, PFUtils::getTemplateAuthorNames( $parser, $frame ) );
+			}
+			if ( $revisionAuthor ) {
+				$requesterNames[] = $revisionAuthor->getName();
+			}
+			PFFormLinker::createPageWithForm(
+				$targetTitle, $inFormName, $inQueryArr, array_values( array_unique( $requesterNames ) )
+			);
 		}
 
 		if ( $className == 'PFQueryFormLink' ) {

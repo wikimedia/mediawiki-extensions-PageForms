@@ -161,11 +161,13 @@ class PFFormLinkerTest extends MediaWikiIntegrationTestCase {
 			},
 		] );
 
-		\PFFormLinker::createPageWithForm( $targetTitle, 'AnyForm', [] );
+		\PFFormLinker::createPageWithForm( $targetTitle, 'AnyForm', [], [ 'Requester' ] );
 
 		$job = $this->getServiceContainer()->getJobQueueGroup()->pop( 'pageFormsCreatePage' );
 		$this->assertInstanceOf( \PFCreatePageJob::class, $job );
 		$this->assertSame( 1, $job->getParams()['user_id'] );
+		$this->assertSame( [ 'Requester' ], $job->getParams()['requesters'] );
+		$this->assertTrue( $job->getParams()['create_only'] );
 		$this->assertSame( 'Generated page text', $job->getParams()['page_text'] );
 		$this->assertSame( $targetTitle->getPrefixedText(), $job->getTitle()->getPrefixedText() );
 	}
