@@ -127,7 +127,7 @@ class PFAutoeditAPI extends ApiBase {
 		$this->getOutput()->enableOOUI();
 
 		if ( PFUtils::ignoreFormName( $this->mOptions['form'] ) ) {
-			$this->logMessage( $this->msg( 'pf_autoedit_invalidform', $this->mOptions['form'] )->parse() );
+			$this->logMessage( $this->msg( 'pf_autoedit_invalidform' )->plaintextParams( $this->mOptions['form'] )->parse() );
 			return;
 		}
 
@@ -136,7 +136,8 @@ class PFAutoeditAPI extends ApiBase {
 		} catch ( Exception $e ) {
 			// This has to be Exception, not MWException, due to
 			// DateTime errors and possibly others.
-			$this->logMessage( PFUtils::getParser()->recursiveTagParseFully( $e->getMessage() ), $e->getCode() );
+			// The text can contain request values. Do not parse it as wikitext.
+			$this->logMessage( Sanitizer::removeSomeTags( $e->getMessage() ), $e->getCode() );
 		}
 
 		$this->finalizeResults();
@@ -264,7 +265,7 @@ class PFAutoeditAPI extends ApiBase {
 
 				// if the specified target title is invalid, give up
 				if ( !$targetTitle instanceof Title ) {
-					throw new MWException( $this->msg( 'pf_autoedit_invalidtargetspecified', $this->mOptions['target'] )->parse() );
+					throw new MWException( $this->msg( 'pf_autoedit_invalidtargetspecified' )->plaintextParams( $this->mOptions['target'] )->parse() );
 				}
 
 				$formNames = PFFormLinker::getDefaultFormsForPage( $targetTitle );
@@ -289,7 +290,7 @@ class PFAutoeditAPI extends ApiBase {
 
 		// If the given form is not a valid title, give up.
 		if ( !( $formTitle instanceof Title ) ) {
-			throw new MWException( $this->msg( 'pf_autoedit_invalidform', $this->mOptions['form'] )->parse() );
+			throw new MWException( $this->msg( 'pf_autoedit_invalidform' )->plaintextParams( $this->mOptions['form'] )->parse() );
 		}
 
 		// If the form page is a redirect, follow the redirect.
@@ -301,14 +302,14 @@ class PFAutoeditAPI extends ApiBase {
 
 			// If it's a double-redirect, give up.
 			if ( $formTitle->isRedirect() ) {
-				throw new MWException( $this->msg( 'pf_autoedit_redirectlimitexeeded', $this->mOptions['form'] )->parse() );
+				throw new MWException( $this->msg( 'pf_autoedit_redirectlimitexeeded' )->plaintextParams( $this->mOptions['form'] )->parse() );
 			}
 		}
 
 		// if specified or found form does not exist (e.g. is a red link), give up
 		// FIXME: Throw specialized error message, so a list of alternative forms can be shown
 		if ( !$formTitle->exists() ) {
-			throw new MWException( $this->msg( 'pf_autoedit_invalidform', $this->mOptions['form'] )->parse() );
+			throw new MWException( $this->msg( 'pf_autoedit_invalidform' )->plaintextParams( $this->mOptions['form'] )->parse() );
 		}
 
 		return $formTitle;
@@ -320,7 +321,7 @@ class PFAutoeditAPI extends ApiBase {
 
 		// If the specified target title is invalid, give up.
 		if ( !$targetTitle instanceof Title ) {
-			throw new MWException( $this->msg( 'pf_autoedit_invalidtargetspecified', $this->mOptions['target'] )->parse() );
+			throw new MWException( $this->msg( 'pf_autoedit_invalidtargetspecified' )->plaintextParams( $this->mOptions['target'] )->parse() );
 		}
 
 		// set up form data:
@@ -534,7 +535,7 @@ class PFAutoeditAPI extends ApiBase {
 				// article is too big (> $wgMaxArticleSize), after merging in the new section
 			case EditPage::AS_END:
 				// WikiPage::doEdit() was unsuccessful
-				throw new MWException( $this->msg( 'pf_autoedit_fail', $this->mOptions['target'] )->parse() );
+				throw new MWException( $this->msg( 'pf_autoedit_fail', $this->getTargetLinkWikitext() )->parse() );
 
 			case EditPage::AS_HOOK_ERROR:
 				// Article update aborted by a hook function
@@ -692,24 +693,21 @@ class PFAutoeditAPI extends ApiBase {
 		// set response text depending on the status and the requested action
 		if ( $this->mStatus === 200 ) {
 			if ( $this->mAction === self::ACTION_SAVE ) {
-				// We turn this into a link of the form [[:A|A]]
-				// so that pages in the File: namespace won't
-				// cause the actual image to be displayed.
-				$targetText = ':' . $this->mOptions['target'] . '|' . $this->mOptions['target'];
+				$targetText = $this->getTargetLinkWikitext();
 				if ( array_key_exists( 'blankTarget', $this->mOptions ) ) {
 					$successMsg = 'pf_autoedit_newpagesuccess';
 				} else {
 					$successMsg = 'pf_autoedit_success';
 				}
-				$responseText = $this->msg( $successMsg, $targetText, $this->mOptions['form'] )->parse();
+				$responseText = $this->msg( $successMsg, $targetText )
+					->plaintextParams( $this->mOptions['form'] )->parse();
 			} else {
 				$responseText = null;
 			}
 		} else {
 			// Display error.
 			if ( $this->mAction === self::ACTION_SAVE ) {
-				$targetText = ':' . $this->mOptions['target'] . '|' . $this->mOptions['target'];
-				$responseText = $this->msg( 'pf_autoedit_fail', $targetText )->parse();
+				$responseText = $this->msg( 'pf_autoedit_fail', $this->getTargetLinkWikitext() )->parse();
 			} else {
 				$responseText = null;
 			}
@@ -819,7 +817,7 @@ class PFAutoeditAPI extends ApiBase {
 			// if the specified target title is invalid, give up
 			if ( !$targetTitle instanceof Title ) {
 				$targetString = trim( preg_replace( '/<unique number(.*)>/', $titleNumber, $targetNameFormula ) );
-				throw new MWException( $this->msg( 'pf_autoedit_invalidtargetspecified', $targetString )->parse() );
+				throw new MWException( $this->msg( 'pf_autoedit_invalidtargetspecified' )->plaintextParams( $targetString )->parse() );
 			}
 
 			// If title exists already, cycle through numbers for
@@ -952,7 +950,7 @@ class PFAutoeditAPI extends ApiBase {
 				// the content of the page that was specified to be used for preloading
 				$preloadContent = PFUtils::getPageText( $preloadTitle, RevisionRecord::RAW );
 			} else {
-				$this->logMessage( $this->msg( 'pf_autoedit_invalidpreloadspecified', $this->mOptions['preload'] )->parse(), self::WARNING );
+				$this->logMessage( $this->msg( 'pf_autoedit_invalidpreloadspecified' )->plaintextParams( $this->mOptions['preload'] )->parse(), self::WARNING );
 			}
 		}
 
@@ -1284,6 +1282,22 @@ class PFAutoeditAPI extends ApiBase {
 				array_push( $array, $value );
 			}
 		}
+	}
+
+	/**
+	 * Returns the target page as the inner part of a "[[$1]]" link in a message.
+	 * The ":" prefix shows File: and Category: pages as links, not as an image
+	 * or a category. An invalid target is escaped, so that it shows as text.
+	 *
+	 * @return string Wikitext
+	 */
+	private function getTargetLinkWikitext() {
+		$target = is_string( $this->mOptions['target'] ) ? $this->mOptions['target'] : '';
+		$targetTitle = Title::newFromText( $target );
+		if ( $targetTitle === null ) {
+			return wfEscapeWikiText( $target );
+		}
+		return ':' . $targetTitle->getFullText() . '|' . wfEscapeWikiText( $target );
 	}
 
 	/**

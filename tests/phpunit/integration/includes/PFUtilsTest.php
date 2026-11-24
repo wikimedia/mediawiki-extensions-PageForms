@@ -296,7 +296,7 @@ class PFUtilsTest extends MediaWikiIntegrationTestCase {
 	 * @covers \PFUtils::linkText
 	 */
 	public function testLinkTextReturnsRawNameForInvalidTitle(): void {
-		$this->assertSame( 'Invalid[Title', \PFUtils::linkText( NS_MAIN, 'Invalid[Title' ) );
+		$this->assertSame( 'Invalid&#91;Title', \PFUtils::linkText( NS_MAIN, 'Invalid[Title' ) );
 	}
 
 	/**

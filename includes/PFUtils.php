@@ -200,7 +200,7 @@ class PFUtils {
 		$title = Title::makeTitleSafe( $namespace, $name );
 		if ( $title === null ) {
 			// TODO maybe report an error here?
-			return $name;
+			return wfEscapeWikiText( $name );
 		}
 		if ( $text === null ) {
 			return '[[:' . $title->getPrefixedText() . '|' . $name . ']]';
