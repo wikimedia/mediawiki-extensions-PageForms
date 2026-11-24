@@ -150,6 +150,7 @@ const dataValues = [];
 		const data = {
 			action: 'pfautoedit',
 			format: 'json',
+			token: mw.user.tokens.get( 'csrfToken' ),
 			query: jexcel.prototype.generateQueryStringForSave( formName, templateName, pageName, rowValues, columns )
 		};
 		return $.ajax({
@@ -222,6 +223,7 @@ const dataValues = [];
 		const data = {
 			action: 'pfautoedit',
 			format: 'json',
+			token: mw.user.tokens.get( 'csrfToken' ),
 			query: jexcel.prototype.generateQueryStringForSave( formName, templateName, pageName, rowValues, columns )
 		};
 		return $.ajax( {

@@ -332,7 +332,8 @@ class PFAutoeditAPI extends ApiBase {
 				'wpUnicodeCheck' => 'ℳ𝒲♥𝓊𝓃𝒾𝒸ℴ𝒹ℯ',
 				'wpSummary' => '',
 				'wpStarttime' => wfTimestampNow(),
-				'wpEditToken' => $this->mOptions[ 'token' ] ?? $this->getUser()->getEditToken(),
+				// Use only a token that the client sends.
+				'wpEditToken' => $this->mOptions[ 'token' ] ?? '',
 				'action' => 'submit',
 			],
 			$this->mOptions
@@ -422,9 +423,18 @@ class PFAutoeditAPI extends ApiBase {
 	}
 
 	protected function doStore( EditPage $editor ) {
-		global $wgPageFormsDelayReload;
+		global $wgPageFormsDelayReload, $wgPageFormsAutoeditNamespaces;
 
 		$title = $editor->getTitle();
+
+		// Page text can set the target in the query string. Thus, check the final target.
+		if ( $this->getRequest()->getBool( 'isautoedit' ) ) {
+			$allowedNamespaces = array_merge( $wgPageFormsAutoeditNamespaces, [ NS_CATEGORY ] );
+			if ( !in_array( $title->getNamespace(), $allowedNamespaces ) ) {
+				$this->logMessage( $this->msg( 'pf-autoedit-invalidnamespace', $title->getNsText() )->parse() );
+				return;
+			}
+		}
 
 		// If they used redlink=1 and the page exists, redirect to the main article and send notice
 		if ( $this->getRequest()->getBool( 'redlink' ) && $title->exists() ) {
@@ -1326,6 +1336,16 @@ class PFAutoeditAPI extends ApiBase {
 		return true;
 	}
 
+	/** @inheritDoc */
+	public function needsToken() {
+		return 'csrf';
+	}
+
+	/** @inheritDoc */
+	public function mustBePosted() {
+		return true;
+	}
+
 	/**
 	 * Returns the array of allowed parameters (parameter name) => (default
 	 * value) or (parameter name) => (array with PARAM_* constants as keys)
@@ -1339,7 +1359,8 @@ class PFAutoeditAPI extends ApiBase {
 			'form' => null,
 			'target' => null,
 			'query' => null,
-			'preload' => null
+			'preload' => null,
+			'isautoedit' => false,
 		];
 	}
 
@@ -1355,7 +1376,8 @@ class PFAutoeditAPI extends ApiBase {
 			'form' => 'The form to use.',
 			'target' => 'The target page.',
 			'query' => 'The query string.',
-			'preload' => 'The name of a page to preload'
+			'preload' => 'The name of a page to preload',
+			'isautoedit' => 'Save only if the target page is in an allowed #autoedit namespace.',
 		];
 	}
 

@@ -23,7 +23,9 @@
 		// data array to be sent to the server
 		const data = {
 			action: 'pfautoedit',
-			format: 'json'
+			format: 'json',
+			isautoedit: true,
+			token: mw.user.tokens.get( 'csrfToken' )
 		};
 
 		// add form values to the data

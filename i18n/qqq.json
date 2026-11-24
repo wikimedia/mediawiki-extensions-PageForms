@@ -53,6 +53,7 @@
 	"apihelp-pfautoedit-param-target": "{{doc-apihelp-param|pfautoedit|target}}",
 	"apihelp-pfautoedit-param-query": "{{doc-apihelp-param|pfautoedit|query}}",
 	"apihelp-pfautoedit-param-preload": "{{doc-apihelp-param|pfautoedit|preload}}",
+	"apihelp-pfautoedit-param-isautoedit": "{{doc-apihelp-param|pfautoedit|isautoedit}}",
 	"createproperty": "{{doc-special|CreateProperty}}",
 	"pf-createproperty-with-name": "Used as page title.  Parameters:\n* $1 - property name",
 	"pf_createproperty_allowedvalsinput": "Used as label for the \"Values\" input box.",

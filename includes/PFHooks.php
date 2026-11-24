@@ -355,6 +355,10 @@ class PFHooks {
 		if ( $editpage->getArticle()->getTitle()->getNamespace() != PF_NS_FORM ) {
 			return;
 		}
+		// Another site can send a preview request. Thus, require a valid edit token.
+		if ( !$editpage->getContext()->getUser()->matchEditToken( $request->getVal( 'wpEditToken' ) ) ) {
+			return;
+		}
 
 		// Needed in case there are any OOUI-based input types in the form.
 		$out = $editpage->getContext()->getOutput();

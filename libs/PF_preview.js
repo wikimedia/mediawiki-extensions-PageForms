@@ -132,7 +132,8 @@
 		// data array to be sent to the server
 		const data = {
 			action: 'pfautoedit',
-			format: 'json'
+			format: 'json',
+			token: mw.user.tokens.get( 'csrfToken' )
 		};
 
 		// do we have a URL like .../index.php?title=pagename&action=formedit ?

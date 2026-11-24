@@ -33,6 +33,7 @@
 	"apihelp-pfautoedit-param-target": "The name of the page to be created or edited",
 	"apihelp-pfautoedit-param-query": "The query string",
 	"apihelp-pfautoedit-param-preload": "The name of a page to preload in the form",
+	"apihelp-pfautoedit-param-isautoedit": "Whether this is truly an autoedit, called from the #autoedit or #autoedit_rating functions",
 	"createproperty": "Create a property",
 	"pf-createproperty-with-name": "Create property: $1",
 	"pf_createproperty_allowedvalsinput": "To only allow certain values, enter the list of values, separated by commas (if a value contains a comma, replace it with \"\\,\"):",
