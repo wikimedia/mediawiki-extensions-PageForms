@@ -85,7 +85,7 @@ class PFCheckboxesInput extends PFMultiEnumInput {
 			// purposes as well as to clarify this element.
 			$text .= "\t" . Html::rawElement( 'label',
 				[ 'class' => $labelClass ],
-				$checkbox_input . '&nbsp;' . $label
+				$checkbox_input . '&nbsp;' . htmlspecialchars( $label )
 			) . " ";
 			$wgPageFormsTabIndex++;
 			$wgPageFormsFieldNum++;

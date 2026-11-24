@@ -182,15 +182,24 @@ class PFDateInput extends PFFormInput {
 			// Just keep everything at null.
 		}
 		$text = "";
-		$disabled_text = ( $is_disabled ) ? 'disabled' : '';
 		$monthInput = self::monthDropdownHTML( $month, $input_name, $is_disabled );
-		$dayInput = '	<input tabindex="' . $wgPageFormsTabIndex . '" class="dayInput" name="' . $input_name . '[day]" type="text" value="' . $day . '" size="2" ' . $disabled_text . '/>';
+		$dayInput = "\t" . Html::input( $input_name . '[day]', $day, 'text', [
+			'tabindex' => $wgPageFormsTabIndex,
+			'class' => 'dayInput',
+			'size' => 2,
+			'disabled' => $is_disabled,
+		] );
 		if ( $wgAmericanDates ) {
 			$text .= "$monthInput\n$dayInput\n";
 		} else {
 			$text .= "$dayInput\n$monthInput\n";
 		}
-		$text .= '	<input tabindex="' . $wgPageFormsTabIndex . '" class="yearInput" name="' . $input_name . '[year]" type="text" value="' . $year . '" size="4" ' . $disabled_text . '/>' . "\n";
+		$text .= "\t" . Html::input( $input_name . '[year]', $year, 'text', [
+			'tabindex' => $wgPageFormsTabIndex,
+			'class' => 'yearInput',
+			'size' => 4,
+			'disabled' => $is_disabled,
+		] ) . "\n";
 		return $text;
 	}
 

@@ -74,7 +74,7 @@ class PFRadioButtonInput extends PFEnumInput {
 			}
 			if ( $possible_value === '' ) {
 				// blank/"None" value
-				$label = wfMessage( 'pf_formedit_none' )->text();
+				$label = wfMessage( 'pf_formedit_none' )->escaped();
 			} elseif (
 				array_key_exists( 'value_labels', $other_args ) &&
 				is_array( $other_args['value_labels'] ) &&
@@ -82,7 +82,7 @@ class PFRadioButtonInput extends PFEnumInput {
 			) {
 				$label = htmlspecialchars( $other_args['value_labels'][$possible_value] );
 			} else {
-				$label = $possible_value;
+				$label = htmlspecialchars( $possible_value );
 			}
 
 			$itemAttrs = [ 'class' => $itemClass ];

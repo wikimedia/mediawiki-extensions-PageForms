@@ -25,29 +25,28 @@ class PFOpenLayersInput extends PFFormInput {
 	}
 
 	public static function getHeight( $other_args ) {
-		if ( array_key_exists( 'height', $other_args ) ) {
-			$height = $other_args['height'];
-			// Add on "px", if no unit is defined.
-			if ( is_numeric( $height ) ) {
-				$height .= "px";
-			}
-		} else {
-			$height = "500px";
-		}
-		return $height;
+		return self::getMapDimension( $other_args['height'] ?? null );
 	}
 
 	public static function getWidth( $other_args ) {
-		if ( array_key_exists( 'width', $other_args ) ) {
-			$width = $other_args['width'];
-			// Add on "px", if no unit is defined.
-			if ( is_numeric( $width ) ) {
-				$width .= "px";
-			}
-		} else {
-			$width = "500px";
+		return self::getMapDimension( $other_args['width'] ?? null );
+	}
+
+	/**
+	 * @param string|null $dimension Height or width from the form definition
+	 * @return string A CSS length; "500px" if the value is missing or not valid
+	 */
+	private static function getMapDimension( $dimension ) {
+		$dimension = trim( (string)$dimension );
+		// Add on "px", if no unit is defined.
+		if ( is_numeric( $dimension ) ) {
+			$dimension .= 'px';
 		}
-		return $width;
+		// The value goes into a style attribute. Accept only a single CSS length.
+		if ( !preg_match( '/^\d+(\.\d+)?(px|em|rem|ex|ch|%|vh|vw|vmin|vmax|pt|pc|cm|mm|in)$/D', $dimension ) ) {
+			return '500px';
+		}
+		return $dimension;
 	}
 
 	/**

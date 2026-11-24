@@ -126,7 +126,7 @@ class PFTreeInput extends PFFormInput {
 		];
 
 		$text = Html::element( 'div', $treeInputAttrs, '' );
-		$text .= "<input type='hidden' class='PFTree_data' name='" . $input_name . "'>";
+		$text .= Html::hidden( $input_name, '', [ 'class' => 'PFTree_data' ] );
 
 		$wrapperClass = 'pfTreeInputWrapper';
 		if ( $is_mandatory ) {

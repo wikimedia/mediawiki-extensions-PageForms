@@ -99,30 +99,51 @@ class PFDateTimeInput extends PFDateInput {
 		}
 
 		$text = parent::getMainHTML( $datetime, $input_name, $is_mandatory, $is_disabled, $other_args );
-		$disabled_text = ( $is_disabled ) ? 'disabled' : '';
-		$text .= '	&#160;<input tabindex="' . $wgPageFormsTabIndex . '" name="' . $input_name . '[hour]" type="text" class="hoursInput" value="' . $hour . '" size="2"/ ' . $disabled_text . '>';
+		$text .= "\t&#160;" . Html::input( $input_name . '[hour]', $hour, 'text', [
+			'tabindex' => $wgPageFormsTabIndex,
+			'class' => 'hoursInput',
+			'size' => 2,
+			'disabled' => $is_disabled,
+		] );
 		$wgPageFormsTabIndex++;
-		$text .= '	:<input tabindex="' . $wgPageFormsTabIndex . '" name="' . $input_name . '[minute]" type="text" class="minutesInput" value="' . $minute . '" size="2"/ ' . $disabled_text . '>';
+		$text .= "\t:" . Html::input( $input_name . '[minute]', $minute, 'text', [
+			'tabindex' => $wgPageFormsTabIndex,
+			'class' => 'minutesInput',
+			'size' => 2,
+			'disabled' => $is_disabled,
+		] );
 		$wgPageFormsTabIndex++;
-		$text .= ':<input tabindex="' . $wgPageFormsTabIndex . '" name="' . $input_name . '[second]" type="text" class="secondsInput" value="' . $second . '" size="2"/ ' . $disabled_text . '>' . "\n";
+		$text .= ':' . Html::input( $input_name . '[second]', $second, 'text', [
+			'tabindex' => $wgPageFormsTabIndex,
+			'class' => 'secondsInput',
+			'size' => 2,
+			'disabled' => $is_disabled,
+		] ) . "\n";
 
 		if ( !$wgPageForms24HourTime ) {
 			$wgPageFormsTabIndex++;
-			$text .= '	 <select tabindex="' . $wgPageFormsTabIndex . '" name="' . $input_name . "[ampm24h]\" class=\"ampmInput\" $disabled_text>\n";
-			$ampm24h_options = [ '', 'AM', 'PM' ];
-			foreach ( $ampm24h_options as $value ) {
-				$text .= "				<option value=\"$value\"";
-				if ( $value == $ampm24h ) {
-					$text .= " selected=\"selected\"";
-				}
-				$text .= ">$value</option>\n";
+			$ampm24hOptions = '';
+			foreach ( [ '', 'AM', 'PM' ] as $ampm24hValue ) {
+				$ampm24hOptions .= Html::element( 'option', [
+					'value' => $ampm24hValue,
+					'selected' => $ampm24hValue == $ampm24h,
+				], $ampm24hValue );
 			}
-			$text .= "	</select>\n";
+			$text .= "\t " . Html::rawElement( 'select', [
+				'tabindex' => $wgPageFormsTabIndex,
+				'name' => $input_name . '[ampm24h]',
+				'class' => 'ampmInput',
+				'disabled' => $is_disabled,
+			], $ampm24hOptions ) . "\n";
 		}
 
 		if ( $include_timezone ) {
 			$wgPageFormsTabIndex++;
-			$text .= '	<input tabindex="' . $wgPageFormsTabIndex . '" name="' . $input_name . '[timezone]" type="text" value="' . $timezone . '" size="3"/ ' . $disabled_text . '>' . "\n";
+			$text .= "\t" . Html::input( $input_name . '[timezone]', $timezone, 'text', [
+				'tabindex' => $wgPageFormsTabIndex,
+				'size' => 3,
+				'disabled' => $is_disabled,
+			] ) . "\n";
 		}
 
 		$spanClass = $this->getInputClass();
