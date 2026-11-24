@@ -1147,7 +1147,7 @@ $.fn.possiblyMinimizeAllOpenInstances = function() {
 			if ( valuesStr !== '' ) {
 				valuesStr += ' &middot; ';
 			}
-			valuesStr += curVal;
+			valuesStr += mw.html.escape( curVal );
 		});
 		if ( valuesStr === '' ) {
 			valuesStr = '<em>' + mw.message('pf-formedit-nodata').escaped() + '</em>';

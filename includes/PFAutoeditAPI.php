@@ -283,7 +283,7 @@ class PFAutoeditAPI extends ApiBase {
 
 			$this->mOptions['form'] = $formNames[0];
 
-			$this->logMessage( 'Using ' . $this->mOptions['form'] . ' as default form.', self::DEBUG );
+			$this->logMessage( 'Using ' . htmlspecialchars( $this->mOptions['form'] ) . ' as default form.', self::DEBUG );
 		}
 
 		$formTitle = Title::makeTitleSafe( PF_NS_FORM, $this->mOptions['form'] );
@@ -295,7 +295,7 @@ class PFAutoeditAPI extends ApiBase {
 
 		// If the form page is a redirect, follow the redirect.
 		if ( $formTitle->isRedirect() ) {
-			$this->logMessage( 'Form ' . $this->mOptions['form'] . ' is a redirect. Finding target.', self::DEBUG );
+			$this->logMessage( 'Form ' . htmlspecialchars( $this->mOptions['form'] ) . ' is a redirect. Finding target.', self::DEBUG );
 
 			$formWikiPage = MediaWikiServices::getInstance()->getWikiPageFactory()->newFromTitle( $formTitle );
 			$formTitle = $formWikiPage->getContent( RevisionRecord::RAW )->getRedirectTarget();
