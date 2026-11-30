@@ -1248,17 +1248,37 @@ class PFAutoeditAPI extends ApiBase {
 					$key = $matches[1];
 				}
 			}
-			// if subsequent element does not exist yet or is a string (we prefer arrays over strings)
-			if ( !array_key_exists( $key, $array ) || is_string( $array[$key] ) ) {
+			// If subsequent element does not exist yet, create it as an
+			// empty array.  If it already exists as a string, upgrade to
+			// an array but preserve the existing scalar value as a
+			// numeric entry so that data is not silently lost.
+			// This happens when a field is submitted both as a plain
+			// value (Template[Field]=val) and with a sub-key marker
+			// (Template[Field][is_list]=1).  See T349900.
+			if ( !array_key_exists( $key, $array ) ) {
 				$array[$key] = [];
+			} elseif ( is_string( $array[$key] ) ) {
+				$prevValue = $array[$key];
+				$array[$key] = [];
+				if ( $prevValue !== '' ) {
+					$array[$key][] = $prevValue;
+				}
 			}
 
 			self::addToArray( $array[$key], $matches[2] . $matches[3], $value, false );
 		} else {
 			if ( $key ) {
-				// only add the string value if there is no child array present
 				if ( !array_key_exists( $key, $array ) || !is_array( $array[$key] ) ) {
 					$array[$key] = $value;
+				} else {
+					// The key already holds a child array (e.g. from
+					// an [is_list] sub-key), but we also received a
+					// plain scalar for the same key.  Store the
+					// scalar as a numeric entry inside the array so
+					// the value is not lost.  See T349900.
+					if ( $value !== '' && $value !== null ) {
+						$array[$key][] = $value;
+					}
 				}
 			} else {
 				array_push( $array, $value );
