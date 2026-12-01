@@ -20,6 +20,10 @@ class PFCreateCategory extends SpecialPage {
 		parent::__construct( 'CreateCategory' );
 	}
 
+	public function getRestriction(): string {
+		return 'edit';
+	}
+
 	static function createCategoryText( string $default_form, string $category_name, $parent_category ) {
 		if ( $default_form === '' ) {
 			$text = wfMessage( 'pf_category_desc', $category_name )->inContentLanguage()->text();
@@ -35,8 +39,11 @@ class PFCreateCategory extends SpecialPage {
 	}
 
 	function execute( $query ) {
-		$this->setHeaders();
+		if ( !$this->getUser()->isAllowed( 'edit' ) ) {
+			$this->displayRestrictionError();
+		}
 
+		$this->setHeaders();
 		$out = $this->getOutput();
 		$req = $this->getRequest();
 		$out->enableOOUI();

@@ -20,7 +20,15 @@ class PFCreateForm extends SpecialPage {
 		parent::__construct( 'CreateForm' );
 	}
 
+	public function getRestriction(): string {
+		return 'edit';
+	}
+
 	function execute( $query ) {
+		if ( !$this->getUser()->isAllowed( 'edit' ) ) {
+			$this->displayRestrictionError();
+		}
+
 		$out = $this->getOutput();
 		$req = $this->getRequest();
 		$out->enableOOUI();

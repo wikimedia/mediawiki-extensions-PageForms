@@ -23,7 +23,15 @@ class PFCreateTemplate extends SpecialPage {
 		$this->mCalledFromCreateClass = $calledFromCreateClass;
 	}
 
+	public function getRestriction(): string {
+		return 'edit';
+	}
+
 	public function execute( $query ) {
+		if ( !$this->getUser()->isAllowed( 'edit' ) ) {
+			$this->displayRestrictionError();
+		}
+
 		$this->setHeaders();
 		$out = $this->getOutput();
 		$out->enableOOUI();

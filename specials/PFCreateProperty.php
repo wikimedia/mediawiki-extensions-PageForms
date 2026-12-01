@@ -20,7 +20,15 @@ class PFCreateProperty extends SpecialPage {
 		parent::__construct( 'CreateProperty' );
 	}
 
+	public function getRestriction(): string {
+		return 'edit';
+	}
+
 	function execute( $query ) {
+		if ( !$this->getUser()->isAllowed( 'edit' ) ) {
+			$this->displayRestrictionError();
+		}
+
 		$this->setHeaders();
 		$this->printCreatePropertyForm( $query );
 	}
