@@ -53,7 +53,7 @@ class PFWikiPageTemplate {
 		foreach ( $request->getValues() as $key => $value ) {
 			if ( strpos( $key, $prefix ) === 0 ) {
 				$paramName = urldecode( substr( $key, $prefixSize ) );
-				$this->addUnhandledParam( $paramName, $value );
+				$this->addUnhandledParam( $paramName, (string)$value );
 			}
 		}
 	}
