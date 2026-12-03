@@ -11,6 +11,7 @@
 use MediaWiki\EditPage\EditPage;
 use MediaWiki\Exception\PermissionsError;
 use MediaWiki\Extension\ConfirmEdit\Hooks;
+use MediaWiki\Extension\ConfirmEdit\Services\CaptchaFactory;
 use MediaWiki\Html\Html;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Title\Title;
@@ -247,7 +248,15 @@ class PFFormEdit extends UnlistedSpecialPage {
 		$article = new Article( $targetTitle );
 		$fakeEditPage = new EditPage( $article );
 
-		$captcha = Hooks::getInstance();
+		$services = MediaWikiServices::getInstance();
+		if ( $services->hasService( 'ConfirmEditCaptchaFactory' ) ) {
+			// MW 1.47+
+			/** @var CaptchaFactory $captchaFactory */
+			$captchaFactory = $services->get( 'ConfirmEditCaptchaFactory' );
+			$captcha = $captchaFactory->getGlobalInstance();
+		} else {
+			$captcha = Hooks::getInstance();
+		}
 		$captcha->editShowCaptcha( $fakeEditPage );
 	}
 
