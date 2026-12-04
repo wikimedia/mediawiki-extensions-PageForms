@@ -3533,6 +3533,14 @@ class PFValuesUtilsTest extends MediaWikiIntegrationTestCase {
 	 * @covers \PFValuesUtils::getAllValuesFromWikidata
 	 */
 	public function testGetAutocompleteValuesForWikidataWithAnotherValidPropertyValueQuery(): void {
+		self::enableWikidataHttpsWrapper( json_encode( [
+			'results' => [
+				'bindings' => [
+					[ 'valueLabel' => [ 'value' => 'Subclass Result' ] ],
+				],
+			],
+		] ) );
+
 		$query = 'P279=Q5';
 
 		$result = \PFValuesUtils::getAutocompleteValues( $query, 'wikidata' );
@@ -3545,6 +3553,14 @@ class PFValuesUtilsTest extends MediaWikiIntegrationTestCase {
 	 * @covers \PFValuesUtils::getAllValuesFromWikidata
 	 */
 	public function testGetAutocompleteValuesForWikidataWithNumericPropertyCode(): void {
+		self::enableWikidataHttpsWrapper( json_encode( [
+			'results' => [
+				'bindings' => [
+					[ 'valueLabel' => [ 'value' => 'Numeric Result' ] ],
+				],
+			],
+		] ) );
+
 		$query = 'P123=Q456';
 
 		$result = \PFValuesUtils::getAutocompleteValues( $query, 'wikidata' );
@@ -3558,6 +3574,16 @@ class PFValuesUtilsTest extends MediaWikiIntegrationTestCase {
 	 * @covers \PFValuesUtils::getAllValuesFromWikidata
 	 */
 	public function testGetAutocompleteValuesForWikidataIntegration(): void {
+		self::enableWikidataHttpsWrapper( json_encode( [
+			'results' => [
+				'bindings' => [
+					[ 'valueLabel' => [ 'value' => 'Zeta' ] ],
+					[ 'valueLabel' => [ 'value' => 'Alpha' ] ],
+					[ 'valueLabel' => [ 'value' => 'Mu' ] ],
+				],
+			],
+		] ) );
+
 		$wikidataQuery = 'P31=Q5';
 
 		$result = \PFValuesUtils::getAutocompleteValues( $wikidataQuery, 'wikidata' );
