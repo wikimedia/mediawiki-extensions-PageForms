@@ -1747,7 +1747,7 @@ class PFFormPrinterTest extends MediaWikiIntegrationTestCase {
 		return $pageTitle;
 	}
 
-	public function cargoBasedMappingDataProvider() {
+	public static function cargoBasedMappingDataProvider() {
 		return [
 			'list values: mapped and partially unmapped' => [
 				[
@@ -3214,7 +3214,7 @@ class PFFormPrinterTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * Data provider method
 	 */
-	public function getDefaultInputTypeSMWDataProvider(): array {
+	public static function getDefaultInputTypeSMWDataProvider(): array {
 		return [
 			'single_found' => [ false, 'Text', 'textbox' ],
 			'single_not_found' => [ false, 'NonExistentType', null ],
@@ -3242,7 +3242,7 @@ class PFFormPrinterTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * Data provider method
 	 */
-	public function getDefaultInputTypeCargoDataProvider(): array {
+	public static function getDefaultInputTypeCargoDataProvider(): array {
 		return [
 			'single_found' => [ false, 'String', 'text' ],
 			'single_not_found' => [ false, 'NonExistentType', null ],
@@ -3271,7 +3271,7 @@ class PFFormPrinterTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * Data provider method
 	 */
-	public function getPossibleInputTypesSMWDataProvider(): array {
+	public static function getPossibleInputTypesSMWDataProvider(): array {
 		return [
 			'single_found' => [ false, 'Text', [ 'textbox', 'textarea', 'text' ] ],
 			'single_not_found' => [ false, 'NonExistentType', [] ],
@@ -3300,7 +3300,7 @@ class PFFormPrinterTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * Data provider method
 	 */
-	public function getPossibleInputTypesCargoDataProvider(): array {
+	public static function getPossibleInputTypesCargoDataProvider(): array {
 		return [
 			'single_found' => [ false, 'String', [ 'text with autocomplete', 'textarea with autocomplete', 'combobox', 'tree', 'tokens' ] ],
 			'single_not_found' => [ false, 'NonExistentType', [] ],
