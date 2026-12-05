@@ -313,6 +313,7 @@ SERVICE wikibase:label { bd:serviceParam wikibase:language \"" . $wgLanguageCode
 					$tables[] = 'linktarget';
 					$join['linktarget'] = [ 'JOIN', 'cl_target_id = lt_id' ];
 					$conditions['lt_title'] = $category;
+					$conditions['lt_namespace'] = NS_CATEGORY;
 				}
 				if ( $wgPageFormsUseDisplayTitle ) {
 					$tables['pp_displaytitle'] = 'page_props';

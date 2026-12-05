@@ -246,6 +246,7 @@ class PFTree {
 		}
 		if ( $useTargetID ) {
 			$where['lt_title'] = str_replace( ' ', '_', $categoryName );
+			$where['lt_namespace'] = NS_CATEGORY;
 		} else {
 			$where['cl_to'] = str_replace( ' ', '_', $categoryName );
 		}
