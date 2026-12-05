@@ -148,7 +148,8 @@ class PFAutocompleteAPI extends ApiBase {
 		$formattedData = [];
 		foreach ( $data as $key => $value ) {
 			if ( $map ) {
-				$formattedData[] = [ 'title' => $key, 'displaytitle' => $value ];
+				// PHP turns numeric string keys into integers.
+				$formattedData[] = [ 'title' => (string)$key, 'displaytitle' => $value ];
 			} else {
 				$formattedData[] = [ 'title' => $value ];
 			}
