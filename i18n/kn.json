@@ -1,10 +1,11 @@
 {
 	"@metadata": {
 		"authors": [
-			"Nayvik"
+			"Nayvik",
+			"Srf123"
 		]
 	},
 	"templates": "ಟೆಂಪ್ಲೇಟು",
-	"pf_createtemplate_deletefield": "ಅಳಿಸು",
+	"pf_createtemplate_deletefield": "ಈ ಕ್ಷೇತ್ರವನ್ನು ಅಳಿಸಿ",
 	"pf_createform_add": "ಸೇರಿಸು"
 }
