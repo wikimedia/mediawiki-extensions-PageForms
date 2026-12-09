@@ -260,13 +260,14 @@ class PFTextInput extends PFFormInput {
 			} else {
 				$delimiter = ',';
 			}
-			if ( is_array( $cur_value ) ) {
-				// If it's a list, then the value may have been
-				// turned into an array - if so, change it back.
-				$cur_value = implode( "$delimiter ", $cur_value );
-			}
 		} else {
 			$delimiter = null;
+		}
+		// If it's an array, change it back into a string. Presumably
+		// this should only happen if $isList is true, but apparently
+		// it also sometimes happens when it's false.
+		if ( is_array( $cur_value ) ) {
+			$cur_value = implode( "$delimiter ", $cur_value );
 		}
 		$text = Html::input( $input_name, $cur_value, 'text', $inputAttrs );
 
