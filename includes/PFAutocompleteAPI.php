@@ -401,6 +401,12 @@ class PFAutocompleteAPI extends ApiBase {
 		}
 
 		if ( $baseCargoTable !== null && $baseCargoField !== null ) {
+			if ( preg_match( '/[\s=\.]/', $baseCargoTable ) ) {
+				throw new MWException( "Invalid value for base_cargo_table: $baseCargoTable" );
+			}
+			if ( preg_match( '/[\s=\.]/', $baseCargoField ) ) {
+				throw new MWException( "Invalid value for base_cargo_field: $baseCargoField" );
+			}
 			if ( $whereStr != '' ) {
 				$whereStr .= " AND ";
 			}
