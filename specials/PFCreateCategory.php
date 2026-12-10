@@ -125,20 +125,35 @@ class PFCreateCategory extends SpecialPage {
 			// leave out the form selector.
 		}
 		$text .= $firstRow . $secondRow . "\n";
-		$options = [];
-		array_push( $options, [ 'data' => null, 'label' => null ] );
-		$categories = PFValuesUtils::getAllCategories();
-		foreach ( $categories as $category ) {
-			$category = str_replace( '_', ' ', $category );
-			array_push( $options, [ 'data' => $category, 'label' => $category ] );
+
+		$dbr = PFUtils::getReadDB();
+		$estimatedNumCategories = $dbr->newSelectQueryBuilder()
+			->from( 'category' )
+			->estimateRowCount();
+
+		if ( $estimatedNumCategories > 200 ) {
+			// Too long for a dropdown - just display a text input.
+			// Theoretically the 200 limit could be a setting, but
+			// it doesn't seem worth it for this utility.
+			$parentCategoryInput = new OOUI\TextInputWidget( [
+				'name' => 'parent_category'
+			] );
+		} else {
+			$options = [];
+			array_push( $options, [ 'data' => null, 'label' => null ] );
+			$categories = PFValuesUtils::getAllCategories();
+			foreach ( $categories as $category ) {
+				$category = str_replace( '_', ' ', $category );
+				array_push( $options, [ 'data' => $category, 'label' => $category ] );
+			}
+			$parentCategoryInput = new OOUI\DropdownInputWidget( [
+				'options' => $options,
+				'id' => 'category_dropdown',
+				'name' => 'parent_category',
+			] );
 		}
-		$selectBody = new OOUI\DropdownInputWidget( [
-			'options' => $options,
-			'id' => 'category_dropdown',
-			'name' => 'parent_category',
-		] );
 		$thirdRow = new OOUI\FieldLayout(
-				$selectBody,
+				$parentCategoryInput,
 				[
 					'label' => $this->msg( 'pf_createcategory_makesubcategory' )->escaped(),
 					'align' => 'top'
