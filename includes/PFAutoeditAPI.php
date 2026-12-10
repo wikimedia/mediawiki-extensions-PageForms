@@ -44,6 +44,11 @@ class PFAutoeditAPI extends ApiBase {
 	 */
 	public const DEBUG = 3;
 
+	/**
+	 * Option keys that only this class sets. The request must not set them.
+	 */
+	private const INTERNAL_OPTION_KEYS = [ 'formHTML', 'formtitle', 'blankTarget' ];
+
 	private $mOptions = [];
 
 	/**
@@ -166,6 +171,10 @@ class PFAutoeditAPI extends ApiBase {
 		if ( array_key_exists( 'query', $this->mOptions ) ) {
 			$this->addOptionsFromString( $this->mOptions['query'] );
 			unset( $this->mOptions['query'] );
+		}
+
+		foreach ( self::INTERNAL_OPTION_KEYS as $internalKey ) {
+			unset( $this->mOptions[$internalKey] );
 		}
 
 		// if an action is explicitly set in the form data, use that
