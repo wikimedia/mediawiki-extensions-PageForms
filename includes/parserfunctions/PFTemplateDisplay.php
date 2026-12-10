@@ -76,7 +76,8 @@ class PFTemplateDisplay {
 					$infoboxTitle = array_shift( $pageProps ) ??
 						htmlspecialchars( $title->getFullText(), ENT_NOQUOTES );
 				}
-				$text .= '<tr><th colspan="2" class="infoboxTitle">' . $infoboxTitle . '</th></tr>' . "\n";
+				$text .= Html::rawElement( 'tr', [],
+					Html::element( 'th', [ 'colspan' => 2, 'class' => 'infoboxTitle' ], $infoboxTitle ) ) . "\n";
 			}
 		} else {
 			$text = '';
@@ -122,7 +123,7 @@ class PFTemplateDisplay {
 					if ( $format == 'table' ) {
 						$text .= "</table>\n";
 					}
-					$text .= "<fieldset><legend>$fieldLabel</legend>";
+					$text .= "<fieldset>" . Html::element( 'legend', [], $fieldLabel );
 					$text .= $fieldValue;
 					$text .= '</fieldset>' . "\n";
 					if ( $format == 'table' ) {
