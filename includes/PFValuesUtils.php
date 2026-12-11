@@ -125,6 +125,11 @@ class PFValuesUtils {
 	 * case-insensitive queries; for queries with a substring, the
 	 * function PFAutocompleteAPI::getAllValuesForProperty() exists.
 	 *
+	 * If the property has "Allows value" statements, those values are
+	 * returned, in the order in which they are defined, just as for a
+	 * field with "property=" - otherwise, the values that are already
+	 * in use.
+	 *
 	 * @param string $property_name
 	 * @return array
 	 */
@@ -132,6 +137,13 @@ class PFValuesUtils {
 		$store = PFUtils::getSMWStore();
 		if ( $store == null ) {
 			return [];
+		}
+		$propertyTitle = Title::makeTitleSafe( SMW_NS_PROPERTY, $property_name );
+		if ( $propertyTitle !== null ) {
+			$allowedValues = self::getSMWPropertyValues( $store, $propertyTitle, 'Allows value' );
+			if ( $allowedValues ) {
+				return array_map( 'html_entity_decode', $allowedValues );
+			}
 		}
 		$requestoptions = new \SMW\RequestOptions();
 		$requestoptions->limit = self::getMaxValuesToRetrieve();

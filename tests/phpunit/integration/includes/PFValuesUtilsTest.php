@@ -277,6 +277,9 @@ class PFValuesUtilsTest extends MediaWikiIntegrationTestCase {
 		if ( !defined( 'SMW_NS_CONCEPT' ) ) {
 			define( 'SMW_NS_CONCEPT', 108 );
 		}
+		if ( !defined( 'SMW_NS_PROPERTY' ) ) {
+			define( 'SMW_NS_PROPERTY', 102 );
+		}
 		if ( !defined( 'SMW_OUTPUT_WIKI' ) ) {
 			define( 'SMW_OUTPUT_WIKI', 2 );
 		}
@@ -2089,6 +2092,58 @@ class PFValuesUtilsTest extends MediaWikiIntegrationTestCase {
 		$result = \PFValuesUtils::getAllValuesForProperty( 'Has Tag' );
 		$this->assertIsArray( $result );
 		$this->assertSame( [ 'Alpha', 'Mike', 'Zulu' ], $result, 'Result should be sorted' );
+	}
+
+	/**
+	 * Registers the "Property" namespace, which the SMW shim does not
+	 * have, and returns the name of the given property's page.
+	 */
+	private function getPropertyPageName( string $propertyName ): string {
+		$this->overrideConfigValue( 'ExtraNamespaces', [ SMW_NS_PROPERTY => 'Property' ] );
+		return Title::makeTitleSafe( SMW_NS_PROPERTY, $propertyName )->getPrefixedText();
+	}
+
+	/**
+	 * @covers \PFValuesUtils::getAllValuesForProperty
+	 */
+	public function testGetAllValuesForPropertyPrefersAllowedValues(): void {
+		if ( !self::isSMWShimActive() ) {
+			$this->markTestSkipped( 'SMW shim not active and SMW not installed.' );
+		}
+
+		self::setSMWStoreEnabled( true );
+		$propertyPage = $this->getPropertyPageName( 'Has Colour' );
+		// The property allows three values, but only one is in use so far.
+		self::$smwValuesByPropertyAndPage = [
+			'Allows value' => [ $propertyPage => [ 'Red', 'Green', 'Blue' ] ],
+		];
+		self::$smwValuesByProperty = [
+			'Has Colour' => [ 'Red' ],
+		];
+
+		$result = \PFValuesUtils::getAllValuesForProperty( 'Has Colour' );
+
+		$this->assertSame( [ 'Red', 'Green', 'Blue' ], $result,
+			'The allowed values should be used, in their defined order (T412020)' );
+	}
+
+	/**
+	 * @covers \PFValuesUtils::getAutocompleteValues
+	 */
+	public function testGetAutocompleteValuesForPropertyWithAllowedValuesButNoneInUse(): void {
+		if ( !self::isSMWShimActive() ) {
+			$this->markTestSkipped( 'SMW shim not active and SMW not installed.' );
+		}
+
+		self::setSMWStoreEnabled( true );
+		$propertyPage = $this->getPropertyPageName( 'Has Size' );
+		self::$smwValuesByPropertyAndPage = [
+			'Allows value' => [ $propertyPage => [ 'Small', 'Large' ] ],
+		];
+
+		$result = \PFValuesUtils::getAutocompleteValues( 'Has Size', 'property' );
+
+		$this->assertSame( [ 'Small', 'Large' ], $result );
 	}
 
 	/**
