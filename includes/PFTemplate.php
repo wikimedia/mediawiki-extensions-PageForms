@@ -60,7 +60,12 @@ class PFTemplate {
 
 		$paramsForPage = reset( $properties );
 		$paramsForProperty = reset( $paramsForPage );
-		$this->mTemplateParams = unserialize( $paramsForProperty );
+		// This value is derived from a page's wikitext. Do not allow it to
+		// instantiate objects, and ignore anything that is not the expected
+		// array of field parameters. Leave mTemplateParams null on failure so
+		// callers fall back to parsing #cargo_store / the template text.
+		$templateParams = unserialize( $paramsForProperty, [ 'allowed_classes' => false ] );
+		$this->mTemplateParams = is_array( $templateParams ) ? $templateParams : null;
 	}
 
 	public function getTemplateParams() {
