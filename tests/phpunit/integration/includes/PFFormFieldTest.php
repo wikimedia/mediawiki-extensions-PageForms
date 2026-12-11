@@ -853,6 +853,32 @@ class PFFormFieldTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
+	 * With more possible values than $wgPageFormsMaxAutocompleteValues
+	 * (remote autocompletion), a submitted form (for example after "Show
+	 * changes") must keep each value with its label. If the values are
+	 * lost, a combobox takes the array key, 0, as its value. (T447697)
+	 *
+	 * @covers \PFFormField::valueStringToLabels
+	 */
+	public function testValueStringToLabelsKeepsValuesForRemoteAutocompletion(): void {
+		$this->overrideConfigValues( [
+			'PageFormsMaxAutocompleteValues' => 2,
+			'PageFormsUseDisplayTitle' => false,
+		] );
+		$field = \PFFormField::create( $this->pfTemplateField );
+		$field->setInputType( 'combobox' );
+		$possibleValues = new \ReflectionProperty( \PFFormField::class, 'mPossibleValues' );
+		$possibleValues->setValue( $field, [ 'Forest.png', 'Sunset.png' ] );
+
+		$actual = $field->valueStringToLabels( 'Sunset.png', null, true );
+		$this->assertSame( [ 'Sunset.png' => 'Sunset.png' ], $actual );
+
+		$html = \PFComboBoxInput::getHTML( $actual, 'Image', false, false, [] );
+		$this->assertStringContainsString( 'value="Sunset.png"', $html );
+		$this->assertStringNotContainsString( 'value="0"', $html );
+	}
+
+	/**
 	 * List inputs (tokens, checkboxes, listbox, tree) must receive the raw
 	 * internal value string, not mapped labels, so they can do their own
 	 * value→label resolution via possible_values. (T427758)

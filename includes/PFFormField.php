@@ -763,8 +763,7 @@ class PFFormField {
 		$maxValues = PFValuesUtils::getMaxValuesToRetrieve();
 		if ( $formSubmitted && ( count( $this->mPossibleValues ) >= $maxValues ) ) {
 			// Remote autocompletion.
-			$mappedValues = PFMappingUtils::getMappedValuesForInput( $values, $this->getFieldArgs() );
-			return array_values( $mappedValues );
+			return PFMappingUtils::getMappedValuesForInput( $values, $this->getFieldArgs() );
 		}
 
 		$labels = [];
