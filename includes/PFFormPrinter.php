@@ -998,8 +998,7 @@ END;
 
 		if ( $wgPageFormsShowExpandAllLink ) {
 			$form_text .= Html::rawElement( 'p', [ 'id' => 'pf-expand-all' ],
-				// @TODO - add an i18n message for this.
-				Html::element( 'a', [ 'href' => '#' ], 'Expand all collapsed parts of the form' ) ) . "\n";
+				Html::element( 'a', [ 'href' => '#' ], wfMessage( 'pf-expand-all-collapsed' )->text() ) ) . "\n";
 		}
 
 		$parser = $services->getParserFactory()->getInstance();
@@ -1096,7 +1095,7 @@ END;
 						$previous_template_name = '';
 					}
 					if ( count( $tag_components ) < 2 ) {
-						throw new MWException( 'Error: a template name must be specified in each "for template" tag.' );
+						throw new MWException( wfMessage( 'pf-formdefinition-no-template-name' )->text() );
 					}
 					$template_name = str_replace( '_', ' ', self::getParsedValue( $parser, $tag_components[1] ) );
 					$is_new_template = ( $template_name != $previous_template_name );
@@ -1151,7 +1150,7 @@ END;
 				// =====================================================
 				} elseif ( $tag_title == 'end template' ) {
 					if ( count( $tag_components ) > 1 ) {
-						throw new MWException( '<div class="error">Error in form definition: \'end template\' tag cannot contain any additional parameters.</div>' );
+						throw new MWException( wfMessage( 'pf-formdefinition-end-template-params' )->text() );
 					}
 					if ( $source_is_page ) {
 						// Add any unhandled template fields

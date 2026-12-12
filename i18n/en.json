@@ -317,5 +317,8 @@
 	"pf-blankexturl": "Blank external URL value.",
 	"pf-externalpageempty": "External page contains no contents.",
 	"pf-externalpagebadjson": "Could not parse JSON in external page.",
-	"pf-automatic-rename": "Automatic rename based on page name formula"
+	"pf-automatic-rename": "Automatic rename based on page name formula",
+	"pf-expand-all-collapsed": "Expand all collapsed parts of the form",
+	"pf-formdefinition-no-template-name": "Error: a template name must be specified in each \"for template\" tag.",
+	"pf-formdefinition-end-template-params": "Error in form definition: 'end template' tag cannot contain any additional parameters."
 }

@@ -3337,5 +3337,53 @@ class PFFormPrinterTest extends MediaWikiIntegrationTestCase {
 		$property = $reflection->getProperty( $propertyName );
 		$property->setValue( $pfFormPrinter, $value );
 	}
+
+	/**
+	 * The end-template error used to embed <div class="error"> in the exception
+	 * message. Callers escape that message before adding their own error box,
+	 * which made the literal tags visible to the user.
+	 */
+	public function testFormDefinitionExceptionMessageIsPlainText(): void {
+		global $wgPageFormsFormPrinter;
+		static $cachedTestUser = null;
+
+		if ( $cachedTestUser === null ) {
+			$cachedTestUser = self::getTestUser()->getUser();
+		}
+
+		$context = RequestContext::getMain();
+		$context->setTitle( $this->getTitle() );
+		$context->setUser( $cachedTestUser );
+		$context->setRequest( new FauxRequest( [], true ) );
+
+		try {
+			$wgPageFormsFormPrinter->formHTML(
+				$context,
+				"{{{for template|TBadEnd}}}\n{{{end template|extra}}}",
+				true,
+				false,
+				null,
+				null,
+				'TestStringForFormPageTitle',
+				null,
+				\PFFormPrinter::CONTEXT_REGULAR,
+				[]
+			);
+			$this->fail( 'Expected an MWException for extra end-template parameters.' );
+		} catch ( \MWException $e ) {
+			$message = $e->getMessage();
+		}
+
+		$this->assertSame(
+			"Error in form definition: 'end template' tag cannot contain any additional parameters.",
+			$message
+		);
+		$this->assertStringNotContainsString( '<', $message );
+		$this->assertSame(
+			'<div class="error">Error in form definition: \'end template\' tag ' .
+				'cannot contain any additional parameters.</div>',
+			\MediaWiki\Html\Html::element( 'div', [ 'class' => 'error' ], $message )
+		);
+	}
 }
 // phpcs:enable Generic.Files.OneObjectStructurePerFile.MultipleFound

@@ -337,5 +337,8 @@
 	"pf-blankexturl": "Error message.",
 	"pf-externalpageempty": "Error message.",
 	"pf-externalpagebadjson": "Error message.",
-	"pf-automatic-rename": "Used as the edit summary when automatically renaming a page based on a page name formula."
+	"pf-automatic-rename": "Used as the edit summary when automatically renaming a page based on a page name formula.",
+	"pf-expand-all-collapsed": "Label of the \"expand all\" link shown below a form when $wgPageFormsShowExpandAllLink is enabled.",
+	"pf-formdefinition-no-template-name": "Error message displayed when a \"for template\" tag in a form definition has no template name.",
+	"pf-formdefinition-end-template-params": "Error message displayed when an \"end template\" tag in a form definition has extra parameters."
 }
