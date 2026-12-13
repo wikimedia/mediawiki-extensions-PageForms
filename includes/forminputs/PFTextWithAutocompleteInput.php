@@ -8,20 +8,20 @@
  * @ingroup PFFormInput
  */
 class PFTextWithAutocompleteInput extends PFTextInput {
-	private static $alias;
+	/**
+	 * Metadata methods take no arguments, so they must not depend on a field
+	 * instance having been constructed earlier in the process.
+	 */
+	private const DEFAULT_ALIAS = 'PFComboBoxInput';
 
 	public static function getName(): string {
 		return 'text with autocomplete';
 	}
 
-	public function __construct( OutputPage $out, $input_number, $cur_value, $input_name, $disabled, array $other_args ) {
+	public function __construct(
+		OutputPage $out, $input_number, $cur_value, $input_name, $disabled, array $other_args
+	) {
 		parent::__construct( $out, $input_number, $cur_value, $input_name, $disabled, $other_args );
-		$isList = ( array_key_exists( 'is_list', $other_args ) && $other_args['is_list'] == true );
-		if ( $isList ) {
-			self::$alias = 'PFTokensInput';
-		} else {
-			self::$alias = 'PFComboBoxInput';
-		}
 	}
 
 	public static function getDefaultPropTypes() {
@@ -57,7 +57,10 @@ class PFTextWithAutocompleteInput extends PFTextInput {
 	}
 
 	public static function getHTML( $cur_value, $input_name, $is_mandatory, $is_disabled, array $other_args ) {
-		return call_user_func( self::getAlias() . "::getHTML", $cur_value, $input_name, $is_mandatory, $is_disabled, $other_args );
+		$alias = static::getAliasForArgs( $other_args );
+		return call_user_func(
+			$alias . "::getHTML", $cur_value, $input_name, $is_mandatory, $is_disabled, $other_args
+		);
 	}
 
 	public static function getAutocompletionParameters() {
@@ -86,12 +89,26 @@ class PFTextWithAutocompleteInput extends PFTextInput {
 		return $params;
 	}
 
+	/**
+	 * Alias used by the no-argument metadata methods. Kept overridable for
+	 * subclasses, but deliberately fixed so registration is deterministic.
+	 *
+	 * @return string
+	 */
 	protected static function getAlias() {
-		if ( isset( self::$alias ) ) {
-			return self::$alias;
-		} else {
-			return 'PFComboBoxInput';
-		}
+		return self::DEFAULT_ALIAS;
+	}
+
+	/**
+	 * Alias for a particular field, derived from its arguments rather than
+	 * from state left behind by an earlier field.
+	 *
+	 * @param array $other_args
+	 * @return string
+	 */
+	protected static function getAliasForArgs( array $other_args ): string {
+		$isList = array_key_exists( 'is_list', $other_args ) && $other_args['is_list'] == true;
+		return $isList ? 'PFTokensInput' : self::DEFAULT_ALIAS;
 	}
 
 	/**
@@ -113,7 +130,7 @@ class PFTextWithAutocompleteInput extends PFTextInput {
 		// methods for these two classes directly, but that's a little
 		// tricky to do because (for no good reason) this is not a
 		// static method.
-		if ( self::$alias == 'PFTokensInput' ) {
+		if ( static::getAliasForArgs( $this->mOtherArgs ) === 'PFTokensInput' ) {
 			return [];
 		} else {
 			return [ 'ext.pageforms.ooui.combobox' ];
