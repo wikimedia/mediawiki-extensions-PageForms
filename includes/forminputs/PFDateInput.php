@@ -66,23 +66,14 @@ class PFDateInput extends PFFormInput {
 
 		// Special handling for 'default=now'.
 		if ( $date == 'now' ) {
-			global $wgLocaltimezone;
-			if ( isset( $wgLocaltimezone ) ) {
-				$serverTimezone = date_default_timezone_get();
-				date_default_timezone_set( $wgLocaltimezone );
-			}
-			$year = date( 'Y' );
-			$month = date( 'm' );
-			$day = date( 'j' );
-			if ( $includeTime ) {
-				$time = date( 'H:i:s' );
-			}
+			$timezone = PFUtils::getWikiTimezone();
+			$now = new DateTimeImmutable( 'now', $timezone );
 
-			if ( isset( $wgLocaltimezone ) ) {
-				date_default_timezone_set( $serverTimezone );
-			}
+			$year = $now->format( 'Y' );
+			$month = $now->format( 'm' );
+			$day = $now->format( 'j' );
 			if ( $includeTime ) {
-				return [ $year, $month, $day, $time ];
+				return [ $year, $month, $day, $now->format( 'H:i:s' ) ];
 			} else {
 				return [ $year, $month, $day ];
 			}

@@ -542,4 +542,19 @@ END;
 			->getDBLoadBalancerFactory()
 			->getReplicaDatabase();
 	}
+
+	/**
+	 * Timezone configured for the wiki, falling back to the server's.
+	 *
+	 * @return DateTimeZone
+	 */
+	public static function getWikiTimezone(): DateTimeZone {
+		global $wgLocaltimezone;
+
+		try {
+			return new DateTimeZone( $wgLocaltimezone ?: date_default_timezone_get() );
+		} catch ( Exception ) {
+			return new DateTimeZone( date_default_timezone_get() );
+		}
+	}
 }

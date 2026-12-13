@@ -665,16 +665,26 @@ END;
 	 * @return string
 	 */
 	function getStringForCurrentTime( $includeTime, $includeTimezone ) {
-		global $wgLocaltimezone, $wgAmericanDates, $wgPageForms24HourTime;
+		$timezone = PFUtils::getWikiTimezone();
+		$curTime = new DateTimeImmutable( 'now', $timezone );
+		return self::formatTime( $curTime, $includeTime, $includeTimezone );
+	}
 
-		if ( isset( $wgLocaltimezone ) ) {
-			$serverTimezone = date_default_timezone_get();
-			date_default_timezone_set( $wgLocaltimezone );
-		}
-		$cur_time = time();
-		$year = date( "Y", $cur_time );
-		$month = date( "n", $cur_time );
-		$day = date( "j", $cur_time );
+	/**
+	 * Format one instant entirely in that instant's timezone. Keeping this
+	 * separate from time() makes the formatting testable with a fixed instant.
+	 *
+	 * @param DateTimeImmutable $dateTime
+	 * @param bool $includeTime
+	 * @param bool $includeTimezone
+	 * @return string
+	 */
+	private static function formatTime( DateTimeImmutable $dateTime, $includeTime, $includeTimezone ) {
+		global $wgAmericanDates, $wgPageForms24HourTime;
+
+		$year = $dateTime->format( 'Y' );
+		$month = $dateTime->format( 'n' );
+		$day = $dateTime->format( 'j' );
 		if ( $wgAmericanDates == true ) {
 			$month_names = PFFormUtils::getMonthNames();
 			$month_name = $month_names[$month - 1];
@@ -682,30 +692,24 @@ END;
 		} else {
 			$curTimeString = "$year-$month-$day";
 		}
-		if ( isset( $wgLocaltimezone ) ) {
-			date_default_timezone_set( $serverTimezone );
-		}
 		if ( !$includeTime ) {
 			return $curTimeString;
 		}
 
-		if ( $wgPageForms24HourTime ) {
-			$hour = str_pad( (string)intval( substr( date( "G", $cur_time ), 0, 2 ) ), 2, '0', STR_PAD_LEFT );
-		} else {
-			$hour = str_pad( (string)intval( substr( date( "g", $cur_time ), 0, 2 ) ), 2, '0', STR_PAD_LEFT );
-		}
-		$minute = str_pad( (string)intval( substr( date( "i", $cur_time ), 0, 2 ) ), 2, '0', STR_PAD_LEFT );
-		$second = str_pad( (string)intval( substr( date( "s", $cur_time ), 0, 2 ) ), 2, '0', STR_PAD_LEFT );
+		$hour = str_pad(
+			(string)intval( $dateTime->format( $wgPageForms24HourTime ? 'G' : 'g' ) ),
+			2, '0', STR_PAD_LEFT
+		);
+		$minute = str_pad( (string)intval( $dateTime->format( 'i' ) ), 2, '0', STR_PAD_LEFT );
+		$second = str_pad( (string)intval( $dateTime->format( 's' ) ), 2, '0', STR_PAD_LEFT );
 		if ( $wgPageForms24HourTime ) {
 			$curTimeString .= " $hour:$minute:$second";
 		} else {
-			$ampm = date( "A", $cur_time );
-			$curTimeString .= " $hour:$minute:$second $ampm";
+			$curTimeString .= " $hour:$minute:$second " . $dateTime->format( 'A' );
 		}
 
 		if ( $includeTimezone ) {
-			$timezone = date( "T", $cur_time );
-			$curTimeString .= " $timezone";
+			$curTimeString .= ' ' . $dateTime->format( 'T' );
 		}
 
 		return $curTimeString;
