@@ -37,11 +37,6 @@ use MediaWiki\Html\Html;
 use MediaWiki\MediaWikiServices;
 
 class PFFormInputParserFunction {
-	/**
-	 * static variable to guarantee that JavaScript for autocompletion
-	 * only gets added to the page once.
-	 */
-	private static $num_autocompletion_inputs = 0;
 
 	public static function run( Parser $parser ) {
 		global $wgCapitalLinks;
@@ -182,8 +177,12 @@ class PFFormInputParserFunction {
 		// autocompletion is local or remote).
 		$input_num = 1;
 		if ( !empty( $inAutocompletionSource ) ) {
-			self::$num_autocompletion_inputs++;
-			$input_num = self::$num_autocompletion_inputs;
+			// Scope the counter to this parse so ids are unique within the
+			// rendered page without leaking into later parses in a long-lived
+			// process.
+			$parserOutput = $parser->getOutput();
+			$input_num = (int)$parserOutput->getExtensionData( 'pf-num-autocompletion-inputs' ) + 1;
+			$parserOutput->setExtensionData( 'pf-num-autocompletion-inputs', $input_num );
 			$inputID = 'input_' . $input_num;
 			$formInputAttrs['id'] = $inputID;
 			// This code formerly only used remote autocompletion

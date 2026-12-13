@@ -16,8 +16,6 @@ use MediaWiki\Title\Title;
  */
 class PFTreeInput extends PFFormInput {
 
-	private static $multipleSelect = false;
-
 	public static function getName(): string {
 		return 'tree';
 	}
@@ -51,20 +49,7 @@ class PFTreeInput extends PFFormInput {
 	}
 
 	public static function getHTML( $cur_value, $input_name, $is_mandatory, $is_disabled, array $other_args ) {
-		// Handle the now-deprecated 'category' and 'categories'
-		// input types.
-		if ( array_key_exists( 'input type', $other_args ) && $other_args['input type'] == 'category' ) {
-			self::$multipleSelect = false;
-		} elseif ( array_key_exists( 'input type', $other_args ) && $other_args['input type'] == 'categories' ) {
-			self::$multipleSelect = true;
-		} else {
-			$is_list = ( array_key_exists( 'is_list', $other_args ) && $other_args['is_list'] == true );
-			if ( $is_list ) {
-				self::$multipleSelect = true;
-			} else {
-				self::$multipleSelect = false;
-			}
-		}
+		$isList = self::isList( $other_args );
 
 		// get list delimiter - default is comma
 		if ( array_key_exists( 'delimiter', $other_args ) ) {
@@ -112,7 +97,7 @@ class PFTreeInput extends PFFormInput {
 
 		$cur_value = implode( $delimiter, $pftree->current_values );
 		$params = [
-			'multiple' => self::$multipleSelect,
+			'multiple' => $isList,
 			'delimiter' => $delimiter,
 			'cur_value' => $cur_value
 		];
@@ -135,6 +120,21 @@ class PFTreeInput extends PFFormInput {
 		$text = Html::rawElement( 'div', [ 'class' => $wrapperClass ], $text );
 
 		return $text;
+	}
+
+	/**
+	 * @param array $other_args
+	 * @return bool
+	 */
+	private static function isList( $other_args ) {
+		// Handle the long-deprecated 'category' and 'categories'
+		// input types.
+		if ( array_key_exists( 'input type', $other_args ) && $other_args['input type'] == 'category' ) {
+			return false;
+		} elseif ( array_key_exists( 'input type', $other_args ) && $other_args['input type'] == 'categories' ) {
+			return true;
+		}
+		return array_key_exists( 'is_list', $other_args ) && $other_args['is_list'] == true;
 	}
 
 	public static function getParameters() {

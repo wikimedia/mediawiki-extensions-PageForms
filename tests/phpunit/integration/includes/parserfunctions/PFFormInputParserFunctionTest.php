@@ -85,4 +85,41 @@ class PFFormInputParserFunctionTest extends MediaWikiIntegrationTestCase {
 			)
 		);
 	}
+
+	private function parseFormInput( string $wikitext ): string {
+		$result = $this->getServiceContainer()->getParser()->parse(
+			$wikitext,
+			Title::newFromText( 'PFFormInputTestPage' ),
+			ParserOptions::newFromAnon()
+		);
+		return $result->getContentHolderText();
+	}
+
+	/**
+	 * Autocomplete ids must be unique within one page.
+	 *
+	 * @covers PFFormInputParserFunction::run
+	 */
+	public function testAutocompleteIdsAreUniqueWithinOnePage(): void {
+		$html = $this->parseFormInput(
+			'{{#forminput:form=PFInputForm|autocomplete on category=MyCategory}}' .
+			'{{#forminput:form=PFInputForm|autocomplete on category=OtherCategory}}'
+		);
+
+		$this->assertStringContainsString( 'id="input_1"', $html );
+		$this->assertStringContainsString( 'id="input_2"', $html );
+	}
+
+	/**
+	 * The counter is scoped to a parse, so a later page starts from 1 again
+	 * instead of inheriting the previous page's ids.
+	 *
+	 * @covers PFFormInputParserFunction::run
+	 */
+	public function testAutocompleteIdsRestartForEachParse(): void {
+		$wikitext = '{{#forminput:form=PFInputForm|autocomplete on category=MyCategory}}';
+
+		$this->assertStringContainsString( 'id="input_1"', $this->parseFormInput( $wikitext ) );
+		$this->assertStringContainsString( 'id="input_1"', $this->parseFormInput( $wikitext ) );
+	}
 }
