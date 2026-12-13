@@ -845,6 +845,53 @@ class PFFormFieldTest extends MediaWikiIntegrationTestCase {
 		$this->assertSame( 'Help:PFFormFieldRemotePage', $actual );
 	}
 
+	/**
+	 * With remote autocompletion, a submitted value that is a page that
+	 * does not exist yet (a red link) must be saved, not dropped. (T444564)
+	 *
+	 * @covers \PFFormField::getCurrentValue
+	 */
+	public function testGetCurrentValueKeepsRedLinksWithRemoteAutocompletion(): void {
+		$this->createPage( 'Help:PFFormFieldRemotePage' );
+
+		$fieldArgs = [
+			'input type' => 'tokens',
+			'values from namespace' => 'Help',
+			'mapping using translate' => 'pf-form-field-test-',
+			'delimiter' => ',',
+		];
+		$mappedValuesKey = json_encode( $fieldArgs ) . 'mapping using translate';
+		\PFFormField::$mappedValuesCache[$mappedValuesKey] = [
+			'Help:PFFormFieldRemotePage' => 'Remote label',
+		];
+
+		$templateField = \PFTemplateField::create( 'Related page', null );
+		$formField = $this->newFormFieldFromTags(
+			'Article',
+			[ $templateField ],
+			[
+				'field',
+				'Related page',
+				'input type=tokens',
+				'values from namespace=Help',
+				'mapping using translate=pf-form-field-test-'
+			]
+		);
+		$formField->setFieldArg( 'remote autocompletion', true );
+
+		$actual = $formField->getCurrentValue(
+			[
+				'Related page' => [ 'Remote label', 'PFFormFieldRedLinkPage', 'is_list' => '1' ],
+				'map_field' => [ 'Related page' => true ],
+			],
+			true,
+			false,
+			false
+		);
+
+		$this->assertSame( 'Help:PFFormFieldRemotePage, PFFormFieldRedLinkPage', $actual );
+	}
+
 	public function testValueStringToLabels() {
 		$actual = $this->pfFormField->valueStringToLabels( 'test_value', ',', false );
 		$this->assertEquals( 'test_value', $actual );

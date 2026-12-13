@@ -617,7 +617,7 @@ class PFMappingUtilsTest extends MediaWikiIntegrationTestCase {
 		$this->assertArrayNotHasKey( 'Bad[title', $regularLabels );
 
 		$reverseLabels = \PFMappingUtils::getLabelsForTitles( [
-			'Custom text (' . $reversePage->getPrefixedText() . ')',
+			'PF Reverse Display (' . $reversePage->getPrefixedText() . ')',
 			$plainPage->getPrefixedText(),
 		], true );
 		$this->assertSame(
@@ -633,6 +633,69 @@ class PFMappingUtilsTest extends MediaWikiIntegrationTestCase {
 			'PF Label Display (' . $displayTitlePage->getPrefixedText() . ')',
 			$keyedLabels[$displayTitlePage->getPrefixedText()]
 		);
+	}
+
+	/**
+	 * A value that is not an existing page (a red link) and has no
+	 * parentheses must be kept by the reverse lookup, not dropped. (T444564)
+	 */
+	public function testGetLabelsForTitlesReverseLookupKeepsNonexistentPages(): void {
+		$existingPage = $this->createPage( 'PF Reverse Existing Page' );
+		$this->setDisplayTitle( $existingPage, 'PF Reverse Existing Display' );
+
+		$labels = \PFMappingUtils::getLabelsForTitles( [
+			'PF Reverse Existing Display (' . $existingPage->getPrefixedText() . ')',
+			'PF Reverse Red Link Page',
+		], true );
+
+		$this->assertSame(
+			[ $existingPage->getPrefixedText(), 'PF Reverse Red Link Page' ],
+			array_keys( $labels )
+		);
+		$this->assertSame( 'PF Reverse Red Link Page', $labels['PF Reverse Red Link Page'] );
+	}
+
+	/**
+	 * A red link whose name has parentheses, such as "Foo (bar)", must not
+	 * be reduced to the part in the parentheses when that is not an
+	 * existing page either. (T444564)
+	 */
+	public function testGetLabelsForTitlesReverseLookupKeepsNonexistentPagesWithParentheses(): void {
+		$labels = \PFMappingUtils::getLabelsForTitles( [
+			'PF Reverse Red Link (PF Reverse Missing Page)',
+		], true );
+
+		$this->assertSame(
+			[ 'PF Reverse Red Link (PF Reverse Missing Page)' => 'PF Reverse Red Link (PF Reverse Missing Page)' ],
+			$labels
+		);
+	}
+
+	/**
+	 * A red link whose parentheses name an existing page, such as
+	 * "Springfield (Illinois)", must be kept as it is, unless the text
+	 * before the parentheses is that page's display title. (T444564)
+	 */
+	public function testGetLabelsForTitlesReverseLookupKeepsRedLinksNamingExistingPages(): void {
+		$noDisplayTitle = $this->createPage( 'PF Reverse Illinois' );
+		$withDisplayTitle = $this->createPage( 'PF Reverse Texas' );
+		$this->setDisplayTitle( $withDisplayTitle, 'PF Reverse Lone Star State' );
+
+		$labels = \PFMappingUtils::getLabelsForTitles( [
+			'PF Reverse Springfield (PF Reverse Illinois)',
+			'PF Reverse Paris (PF Reverse Texas)',
+			'pf reverse lone star state (PF Reverse Texas)',
+		], true );
+
+		$this->assertSame(
+			[
+				'PF Reverse Springfield (PF Reverse Illinois)',
+				'PF Reverse Paris (PF Reverse Texas)',
+				$withDisplayTitle->getPrefixedText(),
+			],
+			array_keys( $labels )
+		);
+		$this->assertArrayNotHasKey( $noDisplayTitle->getPrefixedText(), $labels );
 	}
 
 	public function testGetLabelsForTitlesFallsBackToValueWhenNoDisplayTitleOrSameCaseInsensitive(): void {

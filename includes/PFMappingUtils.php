@@ -334,17 +334,31 @@ class PFMappingUtils {
 				//  'Privacy (doel) (Privacy (doel)concept)',
 				//  'Pagina (doel) (Pagina)',
 				// will match on (Privacy (doel)concept), (Pagina), ect
-				if ( !preg_match_all( '/\((?:[^)(]*(?R)?)*+\)/', $value, $matches ) ) {
-					// If no matches were found, just leave the value as is
-					continue;
-				} else {
+				// If no matches were found, leave the value as is: it can be
+				// a page that does not exist yet (a red link), which must
+				// not be dropped. (T444564)
+				if ( preg_match_all( '/\((?:[^)(]*(?R)?)*+\)/', $value, $matches ) ) {
 					$firstMatch = reset( $matches );
 					// The actual match is always in the last group
-					$realPage = end( $firstMatch );
+					$lastMatch = end( $firstMatch );
 					// The match still contains the first ( and last ) character, remove them
-					$realPage = substr( $realPage, 1 );
-					// Finally set the actual value
-					$value = substr( $realPage, 0, -1 );
+					$realPage = substr( $lastMatch, 1, -1 );
+					// Labels of the form "Display title (Page)" are only made
+					// for existing pages, and start with that page's display
+					// title. Otherwise the value is a red link whose name has
+					// parentheses, such as "Foo (bar)" or "Springfield
+					// (Illinois)", so leave it as is.
+					$realTitle = Title::newFromText( $realPage, $defaultNamespace );
+					if ( $realTitle instanceof Title && $realTitle->exists()
+						&& str_ends_with( $value, $lastMatch )
+					) {
+						$displayPart = trim( substr( $value, 0, -strlen( $lastMatch ) ) );
+						$displayTitles = self::getDisplayTitles( [ $realTitle ] );
+						$displayTitle = $displayTitles[$realTitle->getPrefixedText()];
+						if ( strtolower( $displayTitle ) === strtolower( $displayPart ) ) {
+							$value = $realPage;
+						}
+					}
 				}
 			}
 			$titleInstance = Title::newFromText( $value, $defaultNamespace );
