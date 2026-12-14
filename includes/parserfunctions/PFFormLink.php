@@ -41,6 +41,14 @@ use MediaWiki\Title\Title;
 
 class PFFormLink {
 
+	/**
+	 * Named parameters whose values are parsed as wikitext; the
+	 * values of all other named parameters go into the query string.
+	 */
+	private const PARSED_PARAMS = [
+		'form', 'link text', 'existing page link text', 'link type', 'tooltip', 'target'
+	];
+
 	public static function run( Parser $parser ) {
 		$params = func_get_args();
 		// We don't need the parser.
@@ -82,8 +90,24 @@ class PFFormLink {
 			if ( count( $elements ) > 1 ) {
 				$param_name = trim( $elements[0] );
 
-				// parse (and sanitize) parameter values
-				$value = trim( $parser->recursiveTagParse( $elements[1] ) );
+				if ( in_array( $param_name, self::PARSED_PARAMS ) ) {
+					// parse (and sanitize) parameter values
+					$value = trim( $parser->recursiveTagParse( $elements[1] ) );
+				} else {
+					// The other values go into the query string.
+					// Call recursivePreprocess() and not
+					// recursiveTagParse(), as #forminput does, so
+					// that wiki links and URLs in them are passed
+					// on as text and not turned into HTML.
+					$value = trim( $parser->recursivePreprocess( $elements[1] ) );
+					// convertQueryString() decodes the "query
+					// string" value itself, after it has kept
+					// "&amp;" as part of a value, so only decode
+					// the other values here.
+					if ( $param_name !== 'query string' ) {
+						$value = html_entity_decode( $value, ENT_QUOTES );
+					}
+				}
 			} else {
 				$param_name = null;
 
