@@ -102,6 +102,41 @@ class PFFormPrinterTest extends MediaWikiIntegrationTestCase {
 	// Tests for page sections in the formHTML() method
 
 	/**
+	 * A hook can deny the edit while MediaWiki reports no permission error.
+	 * The form is then disabled, but the user must still be told why instead
+	 * of getting an empty message.
+	 *
+	 * @covers \PFFormPrinter::formHTML
+	 */
+	public function testFormHTMLShowsPermissionErrorWhenHookDeniesEdit(): void {
+		global $wgPageFormsFormPrinter;
+
+		$context = \RequestContext::getMain();
+		$context->setTitle( $this->getTitle() );
+		$context->setUser( $this->getTestUser()->getUser() );
+		$out = $context->getOutput();
+		$out->setPageTitle( 'PFTestUntouchedTitle' );
+		$out->clearHTML();
+
+		$this->setTemporaryHook(
+			'PageForms::UserCanEditPage',
+			static function ( $pageTitle, &$userCanEditPage ) {
+				$userCanEditPage = false;
+				return true;
+			}
+		);
+
+		$wgPageFormsFormPrinter->formHTML(
+			$context, '{{{standard input|save}}}', false, false, null, null,
+			'PFTestHookPermissionPage', null, \PFFormPrinter::CONTEXT_REGULAR, []
+		);
+
+		$html = $out->getHTML();
+		$this->assertStringContainsString( 'permissions-errors', $html );
+		$this->assertStringContainsString( 'permission', strtolower( $html ) );
+	}
+
+	/**
 	 * @dataProvider pageSectionDataProvider
 	 */
 	public function testPageSectionsWithoutExistingPages( $setup, $expected ) {

@@ -985,6 +985,12 @@ END;
 			if ( $out->getTitle() != null ) {
 				$out->setPageTitle( wfMessage( 'badaccess' )->text() );
 				if ( $permissionStatus ) {
+					if ( $permissionStatus->isGood() ) {
+						// A PageForms::UserCanEditPage handler can deny the edit
+						// without a MediaWiki permission error; formatPermissionStatus()
+						// would then return an empty string. Show the generic message.
+						$permissionStatus->error( 'badaccess-group0' );
+					}
 					$out->addWikiTextAsInterface( $out->formatPermissionStatus( $permissionStatus, 'edit' ) );
 				} else {
 					// MW < 1.43
