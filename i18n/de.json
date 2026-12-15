@@ -334,5 +334,8 @@
 	"pf-blankexturl": "Leerer Externe-URL-Wert.",
 	"pf-externalpageempty": "Die externe Seite enthält keine Inhalte.",
 	"pf-externalpagebadjson": "JSON in der externen Seite konnte nicht geparst werden.",
-	"pf-automatic-rename": "Automatische Umbenennung anhand einer Formel für den Seitennamen"
+	"pf-automatic-rename": "Automatische Umbenennung anhand einer Formel für den Seitennamen",
+	"pf-expand-all-collapsed": "Alle ausgeblendeten Teile des Formulars erweitern",
+	"pf-formdefinition-no-template-name": "Fehler: In jedem „for template“-Tag muss ein Vorlagenname angegeben werden.",
+	"pf-formdefinition-end-template-params": "Fehler in der Formulardefinition: Das Tag „end template“ darf keine zusätzlichen Parameter enthalten."
 }

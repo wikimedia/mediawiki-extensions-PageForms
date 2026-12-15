@@ -313,5 +313,8 @@
 	"pf-blankexturl": "Qiimaha URL-ka dibadda ah waa madhan.",
 	"pf-externalpageempty": "Bogga dibadda ahi ma laha waxyaabo ku jira.",
 	"pf-externalpagebadjson": "Lama kala saari karin JSON-ka ku jira bogga dibadda ah.",
-	"pf-automatic-rename": "Magaca si toos ah loogu beddelo iyadoo lagu saleynayo qaacidada magaca bogga"
+	"pf-automatic-rename": "Magaca si toos ah loogu beddelo iyadoo lagu saleynayo qaacidada magaca bogga",
+	"pf-expand-all-collapsed": "Ballaari dhammaan qaybaha foomka ee la soo gaabiyay.",
+	"pf-formdefinition-no-template-name": "Khalad: magaca tusmada waa in lagu qeexaa summad kasta oo \"for template\" ah.",
+	"pf-formdefinition-end-template-params": "Khalad ayaa ku jira qeexidda foomka: summadda 'end template' ma yeelan karto xuduudo dheeraad ah."
 }
