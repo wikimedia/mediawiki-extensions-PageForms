@@ -84,7 +84,7 @@
 			let previewURL = mw.config.get('wgArticlePath').replace('$1', 'Special:Redirect/file/' + encodeURIComponent( cur_value ) );
 			previewURL += ( !previewURL.includes('?') ) ? '?' : '&';
 			previewURL += 'width=100';
-			inputSpan.prepend($('<img class="simpleupload_prv" src="' + previewURL + '">'));
+			inputSpan.prepend( $( '<img>' ).addClass( 'simpleupload_prv' ).attr( 'src', previewURL ) );
 
 			// now display the remove button for removing the file displayed
 			removeButton.$element.show();
@@ -129,7 +129,7 @@
 						let imagePreviewURL = mw.config.get('wgArticlePath').replace( '$1', 'Special:Redirect/file/' + encodeURIComponent( cur_value ) );
 						imagePreviewURL += ( !imagePreviewURL.includes('?') ) ? '?' : '&';
 						imagePreviewURL += 'width=100';
-						inputSpan.prepend('<img class="simpleupload_prv" src="' + imagePreviewURL + '">');
+						inputSpan.prepend( $( '<img>' ).addClass( 'simpleupload_prv' ).attr( 'src', imagePreviewURL ) );
 						loadingImage.hide();
 						removeButton.$element.show();
 					} else {
