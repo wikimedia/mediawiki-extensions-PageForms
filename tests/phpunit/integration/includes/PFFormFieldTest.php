@@ -262,6 +262,27 @@ class PFFormFieldTest extends MediaWikiIntegrationTestCase {
 		$this->assertTrue( true );
 	}
 
+	/**
+	 * "unique for ..." is wikitext: "&amp;" in it is an "&" in the name, which
+	 * the uniqueness check reads back from the hidden input. The input must
+	 * therefore hold it escaped once, not twice.
+	 *
+	 * @covers \PFFormField::newFromFormFieldTag
+	 */
+	public function testUniqueForValueIsEscapedOnceInHiddenInput() {
+		$templateField = \PFTemplateField::create( 'Name', 'Name' );
+		$formField = $this->newFormFieldFromTags(
+			'UniqueTpl',
+			[ $templateField ],
+			[ 'field', 'Name', 'unique', 'unique for category=PFTest Fish &amp; Chips' ]
+		);
+
+		$html = $formField->additionalHTMLForInput( '', 'Name', 'UniqueTpl' );
+
+		$this->assertStringContainsString( 'value="PFTest Fish &amp; Chips"', $html );
+		$this->assertStringNotContainsString( '&amp;amp;', $html );
+	}
+
 	/*
 	 *@covers \PFFormField::newFromFormFieldTag
 	 */

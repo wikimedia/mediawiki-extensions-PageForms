@@ -7,6 +7,7 @@
 
 use MediaWiki\Html\Html;
 use MediaWiki\MediaWikiServices;
+use MediaWiki\Parser\Sanitizer;
 
 /**
  * This class is distinct from PFTemplateField in that it represents a template
@@ -350,13 +351,16 @@ class PFFormField {
 					$wgPageFormsDependentFields[] = [ $sub_components[1], $fullFieldName ];
 				} elseif ( $sub_components[0] == 'unique for category' ) {
 					$f->mFieldArgs['unique'] = true;
-					$f->mFieldArgs['unique_for_category'] = PFFormPrinter::getParsedValue( $parser, $sub_components[1] );
+					$f->mFieldArgs['unique_for_category'] =
+						Sanitizer::decodeCharReferences( $parser->recursivePreprocess( $sub_components[1] ) );
 				} elseif ( $sub_components[0] == 'unique for namespace' ) {
 					$f->mFieldArgs['unique'] = true;
-					$f->mFieldArgs['unique_for_namespace'] = PFFormPrinter::getParsedValue( $parser, $sub_components[1] );
+					$f->mFieldArgs['unique_for_namespace'] =
+						Sanitizer::decodeCharReferences( $parser->recursivePreprocess( $sub_components[1] ) );
 				} elseif ( $sub_components[0] == 'unique for concept' ) {
 					$f->mFieldArgs['unique'] = true;
-					$f->mFieldArgs['unique_for_concept'] = PFFormPrinter::getParsedValue( $parser, $sub_components[1] );
+					$f->mFieldArgs['unique_for_concept'] =
+						Sanitizer::decodeCharReferences( $parser->recursivePreprocess( $sub_components[1] ) );
 				} elseif ( $sub_components[0] == 'property' ) {
 					$semantic_property = $sub_components[1];
 				} elseif ( $sub_components[0] == 'cargo table' ) {
