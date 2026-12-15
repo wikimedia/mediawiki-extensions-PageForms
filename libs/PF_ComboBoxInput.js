@@ -537,22 +537,7 @@
 	};
 
 	pf.ComboBoxInput.prototype.highlightText = function(suggestion) {
-		const searchTerm = this.getValue();
-		const searchRegexp = new RegExp("(?![^&;]+;)(?!<[^<>]*)(" +
-			searchTerm.replace(/([\^\$\(\)\[\]\{\}\*\.\+\?\|\\])/gi, "\\$1") +
-			")(?![^<>]*>)(?![^&;]+;)", "gi");
-		const itemLabel = suggestion.toString();
-		const loc = itemLabel.search(searchRegexp);
-		let t;
-
-		if (loc >= 0) {
-			t = itemLabel.slice(0, Math.max(0, loc)) +
-				'<strong>' + itemLabel.substr(loc, searchTerm.length) + '</strong>' +
-				itemLabel.slice(loc + searchTerm.length);
-		} else {
-			t = itemLabel;
-		}
-		return new OO.ui.HtmlSnippet(t);
+		return new OO.ui.HtmlSnippet( pf.highlightText( this.getValue(), suggestion ) );
 	};
 
 	pf.ComboBoxInput.prototype.checkIfAnyWordStartsWithInputValue = function(string, curValue) {
