@@ -685,6 +685,17 @@
 		"localBasePath": "",
 		"remoteExtPath": "PageForms"
 	},
+	"QUnitTestModule": {
+		"localBasePath": "tests/qunit",
+		"remoteExtPath": "PageForms/tests/qunit",
+		"scripts": [
+			"PF_dateInput.test.js",
+			"PF_submit.test.js"
+		],
+		"dependencies": [
+			"ext.pageforms.main"
+		]
+	},
 	"Hooks": {
 		"SkinTemplateNavigation::Universal": [
 			"PFFormEditAction::displayTab",
