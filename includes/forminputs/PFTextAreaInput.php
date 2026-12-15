@@ -253,7 +253,15 @@ class PFTextAreaInput extends PFFormInput {
 	public function getHtmlText(): string {
 		$textarea_attrs = $this->getTextAreaAttributes();
 
-		$text = Html::element( 'textarea', $textarea_attrs, $this->mCurrentValue );
+		$displayValue = $this->mCurrentValue;
+		if ( $this->mIsDisabled ) {
+			// No JS widget runs while the field is disabled, so resolve the
+			// DisplayTitle of a Page-type value here.
+			$displayValue = PFValuesUtils::resolveDisabledDisplayValue(
+				$this->mCurrentValue, null, $this->mOtherArgs
+			);
+		}
+		$text = Html::element( 'textarea', $textarea_attrs, $displayValue );
 		$spanClass = 'inputSpan';
 		if ( $this->mInputName == 'pf_free_text' ) {
 			$spanClass .= ' freeText';

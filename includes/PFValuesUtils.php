@@ -8,6 +8,7 @@
  */
 
 use MediaWiki\MediaWikiServices;
+use MediaWiki\Parser\Sanitizer;
 use MediaWiki\Title\Title;
 
 class PFValuesUtils {
@@ -1074,5 +1075,68 @@ SERVICE wikibase:label { bd:serviceParam wikibase:language \"" . $wgLanguageCode
 		} else {
 			return $value;
 		}
+	}
+
+	/**
+	 * Resolve a stored value (or list of values) to the label a disabled
+	 * input should show.
+	 *
+	 * A disabled input has no JS widget that could substitute a DisplayTitle
+	 * client-side, unlike combobox/tokens. Use the field's possible_values
+	 * map when it is one, and otherwise fall back to the page's DisplayTitle
+	 * for Page-type properties. Anything else is returned unchanged.
+	 *
+	 * @param string|null $curValue
+	 * @param string|null $delimiter Non-null for a list field.
+	 * @param array $otherArgs Must contain 'possible_values' and/or
+	 *  'property_type' to have any effect.
+	 * @return string
+	 */
+	public static function resolveDisabledDisplayValue( $curValue, $delimiter, array $otherArgs ) {
+		if ( $curValue === null || $curValue === '' ) {
+			return (string)$curValue;
+		}
+
+		$possibleValues = $otherArgs['possible_values'] ?? [];
+		if ( !is_array( $possibleValues ) ) {
+			$possibleValues = [];
+		}
+
+		if ( $delimiter === null ) {
+			return self::resolveDisabledDisplayValueItem( $curValue, $possibleValues, $otherArgs );
+		}
+
+		$labels = [];
+		foreach ( explode( $delimiter, $curValue ) as $rawValue ) {
+			$labels[] = self::resolveDisabledDisplayValueItem( trim( $rawValue ), $possibleValues, $otherArgs );
+		}
+		return implode( "$delimiter ", $labels );
+	}
+
+	/**
+	 * @param string $rawValue
+	 * @param array $possibleValues
+	 * @param array $otherArgs
+	 * @return string
+	 */
+	private static function resolveDisabledDisplayValueItem( $rawValue, array $possibleValues, array $otherArgs ) {
+		if ( array_key_exists( $rawValue, $possibleValues ) && !is_array( $possibleValues[$rawValue] ) ) {
+			return (string)$possibleValues[$rawValue];
+		}
+		if ( ( $otherArgs['property_type'] ?? null ) !== '_wpg' ) {
+			return $rawValue;
+		}
+		$title = Title::newFromText( $rawValue );
+		if ( $title === null ) {
+			return $rawValue;
+		}
+		$pageProps = MediaWikiServices::getInstance()->getPageProps()
+			->getProperties( $title, 'displaytitle' );
+		$displayTitle = array_shift( $pageProps );
+		if ( $displayTitle === null ) {
+			return $rawValue;
+		}
+		$plainTitle = trim( Sanitizer::stripAllTags( $displayTitle ) );
+		return $plainTitle === '' ? $rawValue : $plainTitle;
 	}
 }

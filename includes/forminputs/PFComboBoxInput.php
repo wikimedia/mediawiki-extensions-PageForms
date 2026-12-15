@@ -52,6 +52,11 @@ class PFComboBoxInput extends PFFormInput {
 		} else {
 			$cur_label = $cur_value;
 		}
+		if ( $is_disabled ) {
+			// No JS widget runs while the field is disabled, so resolve the
+			// DisplayTitle of a Page-type value here.
+			$cur_label = PFValuesUtils::resolveDisabledDisplayValue( $cur_value, null, $other_args );
+		}
 
 		$className = 'pfComboBox';
 		if ( array_key_exists( 'class', $other_args ) ) {

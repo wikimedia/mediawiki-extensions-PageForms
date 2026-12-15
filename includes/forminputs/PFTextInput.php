@@ -269,6 +269,12 @@ class PFTextInput extends PFFormInput {
 		if ( is_array( $cur_value ) ) {
 			$cur_value = implode( "$delimiter ", $cur_value );
 		}
+		// A disabled input has no JS widget that could resolve a DisplayTitle
+		// for a Page-type value, so do it here. The submitted value is
+		// unaffected: FormField emits a separate hidden field with it.
+		if ( $is_disabled ) {
+			$cur_value = PFValuesUtils::resolveDisabledDisplayValue( $cur_value, $delimiter, $other_args );
+		}
 		$text = Html::input( $input_name, $cur_value, 'text', $inputAttrs );
 
 		if ( array_key_exists( 'uploadable', $other_args ) && $other_args['uploadable'] == true ) {
