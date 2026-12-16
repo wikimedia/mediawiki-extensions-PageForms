@@ -157,6 +157,17 @@ class PFTextAreaInput extends PFFormInput {
 		if ( $this->mEditor == 'wikieditor' ) {
 			$this->mOut->addModuleStyles( 'ext.wikiEditor.styles' );
 			$this->mOut->addModules( 'ext.wikiEditor' );
+			// Cite adds its toolbar button only via EditPage::showEditForm:initial,
+			// which never fires for Special:FormEdit. Cite is optional, so only
+			// load its module if it has been registered.
+			if ( in_array( 'ext.cite.wikiEditor', $this->mOut->getResourceLoader()->getModuleNames() ) ) {
+				$this->mOut->addModules( 'ext.cite.wikiEditor' );
+				// Cite's button is filtered by 'body.ns-subject', which a special
+				// page body never has.
+				if ( $this->mOut->getTitle() && $this->mOut->getTitle()->isSpecialPage() ) {
+					$this->mOut->addBodyClasses( 'ns-subject' );
+				}
+			}
 			$className = 'wikieditor ';
 		} elseif ( $this->mEditor == 'visualeditor' ) {
 			$className = 'visualeditor ';
