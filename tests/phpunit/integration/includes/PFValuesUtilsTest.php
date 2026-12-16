@@ -1145,6 +1145,33 @@ class PFValuesUtilsTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
+	 * A page whose name equals the display title of another page in the same
+	 * category must not be dropped as a duplicate. The deduplication has to
+	 * look at the keys (name . '@'), not at the display-title values.
+	 *
+	 * @covers \PFValuesUtils::getAllPagesForCategory
+	 */
+	public function testGetAllPagesForCategoryKeepsPageNamedLikeOtherPagesDisplayTitle(): void {
+		$this->setMwGlobals( [ 'wgPageFormsUseDisplayTitle' => true ] );
+
+		// The alias sorts first and displays the name of the original page.
+		$alias = $this->createPage(
+			'PFDisplayTitleClashAlias', '[[Category:PFDisplayTitleClashGroup]]'
+		);
+		$this->setDisplayTitle( $alias, 'PFDisplayTitleClashOriginal' );
+		$this->createPage(
+			'PFDisplayTitleClashOriginal', '[[Category:PFDisplayTitleClashGroup]]'
+		);
+
+		$result = \PFValuesUtils::getAllPagesForCategory( 'PFDisplayTitleClashGroup', 1 );
+
+		$this->assertArrayHasKey( 'PFDisplayTitleClashAlias', $result );
+		$this->assertArrayHasKey( 'PFDisplayTitleClashOriginal', $result );
+		$this->assertSame( 'PFDisplayTitleClashOriginal', $result['PFDisplayTitleClashAlias'] );
+		$this->assertSame( 'PFDisplayTitleClashOriginal', $result['PFDisplayTitleClashOriginal'] );
+	}
+
+	/**
 	 * @covers \PFValuesUtils::getAllPagesForCategory
 	 */
 	public function testGetAllPagesForCategoryWithDisplayTitleAndSubstring(): void {
@@ -1888,6 +1915,44 @@ class PFValuesUtilsTest extends MediaWikiIntegrationTestCase {
 
 		$this->assertContains( 'Germany', $result );
 		$this->assertContains( 'France', $result );
+	}
+
+	/**
+	 * SMW returns a number property's sort key as a float. This file does not
+	 * declare strict_types, so str_replace() coerces it to a string instead of
+	 * throwing a TypeError. Document that float sort keys still work.
+	 *
+	 * @covers \PFValuesUtils::getSMWPropertyValues
+	 */
+	public function testGetSMWPropertyValuesWithFloatSortKeys(): void {
+		if ( !self::isSMWShimActive() ) {
+			$this->markTestSkipped( 'SMW shim not active and SMW not installed.' );
+		}
+
+		$numberValue = new class {
+			public function getSortKey(): float {
+				return 1900.0;
+			}
+		};
+		$decimalValue = new class {
+			public function getSortKey(): float {
+				return 12.5;
+			}
+		};
+
+		self::$smwRawResultsByPropertyAndPage = [
+			'Has Number' => [
+				'PFNumberPage' => [ $numberValue, $decimalValue ],
+			],
+		];
+
+		$title = Title::newFromText( 'PFNumberPage' );
+		$store = self::getSMWStoreShim();
+
+		$this->assertSame(
+			[ '1900', '12.5' ],
+			\PFValuesUtils::getSMWPropertyValues( $store, $title, 'Has Number' )
+		);
 	}
 
 	/**

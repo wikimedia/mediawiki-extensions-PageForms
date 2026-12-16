@@ -375,7 +375,8 @@ SERVICE wikibase:label { bd:serviceParam wikibase:language \"" . $wgLanguageCode
 								continue;
 							}
 							$cur_value = $cur_title->getPrefixedText();
-							if ( !in_array( $cur_value, $pages ) ) {
+							// $pages is keyed by "name@".
+							if ( !array_key_exists( $cur_value . '@', $pages ) ) {
 								if ( array_key_exists( 'pp_displaytitle_value', $row ) &&
 									( $row[ 'pp_displaytitle_value' ] ) !== null &&
 									trim( str_replace( '&#160;', '', strip_tags( $row[ 'pp_displaytitle_value' ] ) ) ) !== '' ) {

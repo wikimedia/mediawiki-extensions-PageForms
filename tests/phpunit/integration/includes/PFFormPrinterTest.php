@@ -1111,6 +1111,43 @@ class PFFormPrinterTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/**
+	 * A new page has no free text at all. With 'onlyinclude free text' the
+	 * stripping step must not pass a null to str_replace(). Our free-text
+	 * handling always yields a string, so rendering such a form must succeed.
+	 *
+	 * @covers \PFFormPrinter::formHTML
+	 */
+	public function testFormHTMLOnlyIncludeFreeTextForNewPageDoesNotCrash(): void {
+		global $wgPageFormsFormPrinter;
+
+		$this->createPage( 'Template:OnlyIncludeFreeTextTest', '|Field=' );
+
+		$formDef = "{{{info|onlyinclude free text}}}\n"
+			. "{{{for template|OnlyIncludeFreeTextTest}}}\n"
+			. "{{{field|Field}}}\n"
+			. "{{{end template}}}\n"
+			. "{{{standard input|save}}}";
+
+		$context = \RequestContext::getMain();
+		$context->setUser( self::getTestUser()->getUser() );
+
+		[ $formText, , , ] = $wgPageFormsFormPrinter->formHTML(
+			$context,
+			$formDef,
+			false,
+			false,
+			null,
+			'OnlyIncludeFreeTextNewPage',
+			null,
+			null,
+			\PFFormPrinter::CONTEXT_REGULAR,
+			[]
+		);
+
+		$this->assertStringContainsString( 'pf_free_text', $formText );
+	}
+
+	/**
 	 * Integration test for formHTML covering standard input processing
 	 * Tests lines 1508-1534 where standard input buttons (summary, save, preview, etc.) are rendered
 	 * @covers \PFFormPrinter::formHTML
@@ -1139,6 +1176,39 @@ class PFFormPrinterTest extends MediaWikiIntegrationTestCase {
 
 		// Standard input buttons should be rendered
 		$this->assertStringContainsString( 'Save', $formText, 'Save button should be rendered' );
+	}
+
+	/**
+	 * A form tag at the end of a template/parser-function call must not have
+	 * the enclosing call's closing braces swallowed into the tag. PF protects
+	 * tags with strip markers before parsing, so the tag comes back with just
+	 * its own three closing braces and the call stays closed.
+	 *
+	 * @covers \PFFormUtils::getFormDefinition
+	 */
+	public function testFormTagAtEndOfTemplateCallKeepsItsOwnBraces(): void {
+		global $wgPageFormsFormPrinter;
+
+		$this->createPage( 'Template:PFFormTagWrapper', '{{{1}}}' );
+
+		$context = \RequestContext::getMain();
+		$context->setUser( self::getTestUser()->getUser() );
+
+		[ $formText, , , ] = $wgPageFormsFormPrinter->formHTML(
+			$context,
+			'{{PFFormTagWrapper|{{{standard input|save}}}}}',
+			false,
+			false,
+			null,
+			'FormTagWrapperPage',
+			null,
+			null,
+			\PFFormPrinter::CONTEXT_REGULAR,
+			[]
+		);
+
+		$this->assertStringContainsString( 'Save', $formText );
+		$this->assertStringNotContainsString( 'PFFormTagWrapper', $formText );
 	}
 
 	/**
