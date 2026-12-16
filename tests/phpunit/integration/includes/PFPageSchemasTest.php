@@ -6,7 +6,9 @@ use MediaWiki\Request\FauxRequest;
 use MediaWikiIntegrationTestCase;
 
 if ( !class_exists( 'PSExtensionHandler' ) ) {
-	class_alias( \stdClass::class, 'PSExtensionHandler' );
+	// PHP before 8.3 can only alias a user-defined class, so not stdClass.
+	class_alias( get_class( new class {
+	} ), 'PSExtensionHandler' );
 }
 
 /**
