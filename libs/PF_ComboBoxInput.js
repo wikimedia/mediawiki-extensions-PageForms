@@ -90,6 +90,15 @@
 		$loadingIcon.hide();
 		$(document.getElementById(this.getInputId())).parent().append( $loadingIcon );
 
+		// A previously-saved value might no longer resolve to an existing
+		// value (e.g. the referenced page was deleted or renamed). The server
+		// renders the stored value as-is, for both local and remote sources,
+		// so check it once here and flag it like a MediaWiki redlink. This
+		// never modifies the value or existingvaluesonly's clear-on-blur
+		// enforcement — it only marks a value that was already invalid when
+		// the form loaded.
+		this.markValueRedIfInvalid( curLabel );
+
 	};
 
 	/**
@@ -120,6 +129,11 @@
 		});
 
 		this.$input.focus( () => {
+			// From here on, blur's existingvaluesonly enforcement governs the
+			// field's validity, not the one-time load-time check. Drop the
+			// marker and cancel any still-pending load-time lookup so its
+			// callback cannot re-add the marker after the user interacts.
+			this.clearInvalidValueMarker();
 			this.setValues();
 		});
 
@@ -196,6 +210,70 @@
 	};
 
 	/**
+	 * Mark a stored value in red if it's invalid, due to longer being an existing
+	 * value in the field's autocompletion source.
+	 *
+	 * @param {string} displayValue Value shown in the input on form load
+	 */
+	pf.ComboBoxInput.prototype.markValueRedIfInvalid = function( displayValue ) {
+		if ( !this.config['existingvaluesonly'] || !displayValue ) {
+			return;
+		}
+		// External data and dependent fields have no static value list to
+		// check cheaply; leave them to their normal autocomplete behaviour.
+		if ( this.config['autocompletesettings'] === 'external data' || this.dependentOn() !== null ) {
+			return;
+		}
+		this._initialCheckCancelled = false;
+
+		if ( this.config.autocompletedatatype !== undefined ) {
+			const self = this;
+			// Use a dedicated request: the shared apiRequest in setValues()
+			// is aborted on every new user-triggered lookup.
+			this._initialCheckRequest = $.ajax({
+				url: this.buildRemoteAutocompleteUrl( displayValue ),
+				dataType: 'json',
+				success: function( data ) {
+					if ( self._initialCheckCancelled ) {
+						return;
+					}
+					const items = ( data && data.pfautocomplete ) || [];
+					const exists = items.some( ( item ) => item.title === displayValue || item.displaytitle === displayValue );
+					self.$input.toggleClass( 'pfComboBoxInvalidValue', !exists );
+				},
+				error: function() {
+					if ( self._initialCheckCancelled ) {
+						return;
+					}
+					self.$input.toggleClass( 'pfComboBoxInvalidValue', true );
+				}
+			});
+			return;
+		}
+
+		// Local static values: keys are the submitted values, values are the
+		// displayed labels. A stored value is valid if it matches either.
+		const allValues = mw.config.get('wgPageFormsAutocompleteValues') || {};
+		const values = allValues[ this.config['autocompletesettings'] ] || {};
+		const found = Object.keys( values ).some( ( key ) => key === displayValue || values[ key ] === displayValue );
+		this.$input.toggleClass( 'pfComboBoxInvalidValue', !found );
+	};
+
+	/**
+	 * Remove the load-time redlink marker and cancel a pending lookup.
+	 * Called once the user focuses the field, when blur's own
+	 * existingvaluesonly enforcement takes over.
+	 */
+	pf.ComboBoxInput.prototype.clearInvalidValueMarker = function() {
+		this._initialCheckCancelled = true;
+		if ( this._initialCheckRequest ) {
+			this._initialCheckRequest.abort();
+			this._initialCheckRequest = null;
+		}
+		this.$input.removeClass( 'pfComboBoxInvalidValue' );
+	};
+
+	/**
 	 * Sets the values for combobox
 	 *
 	 * @param {boolean} showAllValues
@@ -220,8 +298,6 @@
 		this.itemFound = false;
 		this.pendingValuesPromise = null;
 		if (this.config.autocompletedatatype !== undefined) {
-			let data_source = this.config.autocompletesettings,
-				data_type = this.config.autocompletedatatype;
 			curValue = this.getValue(); // current label or substring being typed
 			const curHiddenVal = this.getHiddenInputValue(); //submitted
 
