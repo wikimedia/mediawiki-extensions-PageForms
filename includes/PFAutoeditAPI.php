@@ -985,6 +985,9 @@ class PFAutoeditAPI extends ApiBase {
 		// Flag to keep track of formHTML() runs.
 		$formHtmlHasRun = false;
 
+		// ParserOutput returned by formHTML(), forwarded to OutputPage below.
+		$formParserOutput = null;
+
 		$formContext = $this->mIsAutoEdit ? PFFormPrinter::CONTEXT_AUTOEDIT : PFFormPrinter::CONTEXT_REGULAR;
 
 		if ( $preloadContent !== '' ) {
@@ -994,7 +997,7 @@ class PFAutoeditAPI extends ApiBase {
 			$context->setRequest( new FauxRequest( $this->mOptions, true, $session ) );
 			// Call PFFormPrinter::formHTML() to get at the form
 			// HTML of the existing page.
-			[ $formHTML, $targetContent, $form_page_title, $generatedTargetNameFormula ] =
+			[ $formHTML, $targetContent, $form_page_title, $generatedTargetNameFormula, $formParserOutput ] =
 				$wgPageFormsFormPrinter->formHTML(
 					// Special handling for autoedit edits -
 					// otherwise, multi-instance templates
@@ -1031,7 +1034,7 @@ class PFAutoeditAPI extends ApiBase {
 			$context = new DerivativeContext( $this->getContext() );
 			$session = $this->getRequest()->getSession();
 			$context->setRequest( new FauxRequest( $this->mOptions, true, $session ) );
-			[ $formHTML, $targetContent, $generatedFormName, $generatedTargetNameFormula ] =
+			[ $formHTML, $targetContent, $generatedFormName, $generatedTargetNameFormula, $formParserOutput ] =
 				$wgPageFormsFormPrinter->formHTML(
 					$context, $formContent, $isFormSubmitted, $pageExists,
 					$formArticleId, $preloadContent, $targetName, $targetNameFormula,
@@ -1077,8 +1080,10 @@ class PFAutoeditAPI extends ApiBase {
 			}
 		} elseif ( $this->mAction === self::ACTION_FORMEDIT ) {
 			$out = $this->getOutput();
-			$parserOutput = PFUtils::getParser()->getOutput();
-			$out->addParserOutputMetadata( $parserOutput );
+			if ( $formParserOutput === null ) {
+				throw new RuntimeException( 'PFFormPrinter::formHTML() did not return a ParserOutput' );
+			}
+			$out->addParserOutputMetadata( $formParserOutput );
 
 			$this->getResult()->addValue( [ 'form' ], 'HTML', $formHTML );
 		}

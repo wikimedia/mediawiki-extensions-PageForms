@@ -370,11 +370,10 @@ class PFHooks {
 			'<div id="pfForm" class="previewnote" style="font-weight: bold">' . $previewNote . "</div>\n<hr />\n";
 
 		$form_definition = StringUtils::delimiterReplace( '<noinclude>', '</noinclude>', '', $editpage->textbox1 );
-		[ $form_text, $data_text, $form_page_title, $generated_page_name ] =
+		[ $form_text, $data_text, $form_page_title, $generated_page_name, $parserOutput ] =
 			$wgPageFormsFormPrinter->formHTML(
 				$editpage->getContext(), $form_definition, null, false, null, null, "Page Forms form preview dummy title", null );
 
-		$parserOutput = PFUtils::getParser()->getOutput();
 		$out->addParserOutputMetadata( $parserOutput );
 
 		PFUtils::addFormRLModules( $out );

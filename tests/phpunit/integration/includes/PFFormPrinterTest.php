@@ -3490,5 +3490,94 @@ class PFFormPrinterTest extends MediaWikiIntegrationTestCase {
 			\MediaWiki\Html\Html::element( 'div', [ 'class' => 'error' ], $message )
 		);
 	}
+
+	// -------------------------------------------------------------------------
+	// formHTML() – ParserOutput returned as 5th element (gesinn issue #15)
+	// -------------------------------------------------------------------------
+
+	/**
+	 * formHTML() must return a ParserOutput as its 5th element with no
+	 * unexpected modules when the form contains no parser-tag hooks.
+	 *
+	 * @covers \PFFormPrinter::formHTML
+	 */
+	public function testFormHTMLReturnsParserOutputWithNoSpuriousModules(): void {
+		global $wgPageFormsFormPrinter;
+		static $cachedTestUser = null;
+
+		if ( $cachedTestUser === null ) {
+			$cachedTestUser = self::getTestUser()->getUser();
+		}
+
+		$context = RequestContext::getMain();
+		$context->setTitle( $this->getTitle() );
+		$context->setUser( $cachedTestUser );
+		$context->setRequest( new FauxRequest( [], true ) );
+
+		$formDef = "{{{for template|PFTestModTpl01}}}\n"
+			. "{{{field|Name}}}\n"
+			. "{{{end template}}}\n"
+			. "{{{standard input|save}}}";
+
+		[ , , , , $parserOutput ] = $wgPageFormsFormPrinter->formHTML(
+			$context, $formDef, false, false, null, null, 'PFTestModPage01', null,
+			\PFFormPrinter::CONTEXT_REGULAR, []
+		);
+
+		$this->assertInstanceOf( \ParserOutput::class, $parserOutput );
+		$this->assertSame(
+			[],
+			$parserOutput->getModules(),
+			'formHTML() must not return unexpected ResourceLoader modules in the '
+			. 'ParserOutput when the form definition contains no parser-tag hooks.'
+		);
+	}
+
+	/**
+	 * formHTML() must return a ParserOutput as its 5th element containing any
+	 * ResourceLoader modules registered by parser tag hooks during rendering.
+	 * Callers (e.g. PFAutoeditAPI and PFHooks) use addParserOutputMetadata() to
+	 * forward these to the real OutputPage, even after a preview or failed save.
+	 *
+	 * @covers \PFFormPrinter::formHTML
+	 */
+	public function testFormHTMLReturnsParserOutputWithParserTagModules(): void {
+		global $wgPageFormsFormPrinter;
+		static $cachedTestUser = null;
+
+		if ( $cachedTestUser === null ) {
+			$cachedTestUser = self::getTestUser()->getUser();
+		}
+
+		$context = RequestContext::getMain();
+		$context->setTitle( $this->getTitle() );
+		$context->setUser( $cachedTestUser );
+		$context->setRequest( new FauxRequest( [], true ) );
+
+		// formHTML() uses the main parser instance, so register the tag directly
+		// on it. The hook adds a sentinel RL module while the form definition is
+		// parsed; callers need the returned ParserOutput to forward that module.
+		$parser = MediaWikiServices::getInstance()->getParser();
+		$parser->setHook( 'pf-test-module-tag', static function ( $input, array $args, $p ) {
+			$p->getOutput()->addModules( [ 'ext.pageforms.test.sentinel' ] );
+			return '';
+		} );
+
+		$formDef = "<pf-test-module-tag />\n{{{standard input|save}}}";
+
+		[ , , , , $parserOutput ] = $wgPageFormsFormPrinter->formHTML(
+			$context, $formDef, false, false, null, null, 'PFTestModPage02', null,
+			\PFFormPrinter::CONTEXT_REGULAR, []
+		);
+
+		$this->assertInstanceOf( \ParserOutput::class, $parserOutput );
+		$this->assertContains(
+			'ext.pageforms.test.sentinel',
+			$parserOutput->getModules(),
+			'formHTML() must return the internal ParserOutput as its 5th element so '
+			. 'callers can forward parser-tag-registered RL modules to OutputPage via '
+			. 'addParserOutputMetadata().'
+		);
+	}
 }
 // phpcs:enable Generic.Files.OneObjectStructurePerFile.MultipleFound

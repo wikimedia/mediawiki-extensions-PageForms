@@ -857,7 +857,7 @@ END;
 	 * @param string|null $page_name_formula
 	 * @param int $form_context
 	 * @param array $autocreate_query query parameters from #formredlink
-	 * @return array
+	 * @return array [ form HTML, page text, form page title, generated page name, ParserOutput ]
 	 * @throws FatalError
 	 * @throws MWException
 	 */
@@ -1030,6 +1030,11 @@ END;
 		$parser->setOutputType( Parser::OT_HTML );
 
 		$form_def = PFFormUtils::getFormDefinition( $parser, $form_def, $form_id );
+		// Snapshot RL modules registered by parser tag hooks while parsing the
+		// form definition. Further parsing during field rendering can reset
+		// $parser->mOutput (via Parser::clearState()), discarding these modules.
+		$formDefParserModules = $parser->getOutput()->getModules();
+		$formDefParserModuleStyles = $parser->getOutput()->getModuleStyles();
 
 		// Turn form definition file into an array of sections, one for
 		// each template definition (plus the first section).
@@ -2002,6 +2007,20 @@ END;
 		$form_text .= "\t</form>\n";
 		$hookContainer->run( 'PageForms::RenderingEnd', [ &$form_text ] );
 
+		// Return the internal parser's output so callers can forward ResourceLoader
+		// modules (and other metadata) registered by parser tag hooks to the real
+		// OutputPage via addParserOutputMetadata(). formHTML() has no handle on the
+		// caller's OutputPage, so callers must do this themselves.
+		$parserOutput = $parser->getOutput();
+		// Restore modules registered during form-definition parsing that were
+		// cleared by later parser state resets during field rendering.
+		if ( $formDefParserModules ) {
+			$parserOutput->addModules( $formDefParserModules );
+		}
+		if ( $formDefParserModuleStyles ) {
+			$parserOutput->addModuleStyles( $formDefParserModuleStyles );
+		}
+
 		// Send the autocomplete values to the browser, along with the
 		// mappings of which values should apply to which fields.
 		// If doing a replace, the page text is actually the modified
@@ -2012,7 +2031,7 @@ END;
 			$form_page_title = null;
 		}
 
-		return [ $form_text, $page_text, $form_page_title, $generated_page_name ];
+		return [ $form_text, $page_text, $form_page_title, $generated_page_name, $parserOutput ];
 	}
 
 	/**
