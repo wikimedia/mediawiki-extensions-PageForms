@@ -54,8 +54,8 @@
 		},
 		{
 			"type": "library",
-			"name": "jquery.rateyo",
-			"version": "2.3.2",
+			"name": "rater-js",
+			"version": "2.0.0",
 			"licenses": [
 				{
 					"license": {
@@ -63,15 +63,15 @@
 					}
 				}
 			],
-			"purl": "pkg:npm/rateyo@2.3.2",
+			"purl": "pkg:npm/rater-js@2.0.0",
 			"authors": [
 				{
-					"name": "Prashanth Pamidi and other contributors"
+					"name": "Fredrik Olsson"
 				}
 			],
 			"externalReferences": [
 				{
-					"url": "https://rateyo.fundoocode.ninja/",
+					"url": "https://fredolss.github.io/rater-js",
 					"type": "website"
 				}
 			]

@@ -297,11 +297,8 @@
 		},
 		"ext.pageforms.autoeditrating": {
 			"scripts": [
-				"libs/foreign/jquery.rateyo/jquery.rateyo.js",
+				"libs/foreign/rater-js/rater-js.iife.min.js",
 				"libs/PF_AutoEditRating.js"
-			],
-			"styles": [
-				"libs/foreign/jquery.rateyo/jquery.rateyo.css"
 			],
 			"dependencies": [
 				"oojs-ui-windows"
@@ -415,7 +412,7 @@
 		},
 		"ext.pageforms.rating": {
 			"scripts": [
-				"libs/foreign/jquery.rateyo/jquery.rateyo.js",
+				"libs/foreign/rater-js/rater-js.iife.min.js",
 				"libs/PF_rating.js"
 			],
 			"dependencies": [
@@ -425,9 +422,6 @@
 				"desktop",
 				"mobile"
 			]
-		},
-		"ext.pageforms.rating.styles": {
-			"styles": "libs/foreign/jquery.rateyo/jquery.rateyo.css"
 		},
 		"ext.pageforms.simpleupload": {
 			"scripts": [

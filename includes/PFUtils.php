@@ -326,7 +326,6 @@ END;
 			'ext.pageforms.submit.styles',
 			"ext.pageforms.checkboxes.styles",
 			'ext.pageforms.select2.styles',
-			'ext.pageforms.rating.styles',
 			"ext.pageforms.forminput.styles"
 		];
 

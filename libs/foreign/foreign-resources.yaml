@@ -32,18 +32,18 @@ jstree:
     package/LICENSE-MIT:
     package/README.md:
 
-jquery.rateyo:
+rater-js:
   license: MIT
-  homepage: https://rateyo.fundoocode.ninja/
-  authors: Prashanth Pamidi and other contributors
-  version: 2.3.2
-  purl: pkg:npm/rateyo@2.3.2
+  homepage: https://fredolss.github.io/rater-js
+  authors: Fredrik Olsson
+  version: 2.0.0
+  purl: pkg:npm/rater-js@2.0.0
   type: tar
-  src: https://registry.npmjs.org/rateyo/-/rateyo-2.3.2.tgz
-  integrity: sha512-aSWnlw4fw7KNKUtXNYeizyN9jG8FKgAwxCnw6+FUtnJNcN/GJGSwiManum7jMMlUWRVoeSTS7gyqMuTLw2xrdw==
+  src: https://registry.npmjs.org/rater-js/-/rater-js-2.0.0.tgz
+  integrity: sha512-anpVX11HaRrCRDEatfFJ3tcKaRflA3z/clE3Y+g2LQMf7U7ZxkaIaFiM2jOcz3btFyahmpk0IDyb0hIeYg/RJQ==
   dest:
-    package/src/jquery.rateyo.js:
-    package/src/jquery.rateyo.css:
+    package/dist/rater-js.iife.min.js:
+    package/LICENSE:
 
 leaflet:
   license: BSD-2-Clause
