@@ -358,6 +358,14 @@ input.pfComboBoxActual {
 	border: 1px solid #a6a6a6;
 }
 
+/* The OO-UI menuSelectWidget uses position:absolute with width:auto, which
+   resolves to the inner <input> width instead of the widget wrapper width,
+   making the dropdown narrower than the combobox. Ported from gesinn-it
+   commit 4106f347. */
+.oo-ui-comboBoxInputWidget .oo-ui-menuSelectWidget {
+	min-width: 100%;
+}
+
 .pfTokensGhost {
 	color: #777;
 	background-color: #f7f7f7 !important;

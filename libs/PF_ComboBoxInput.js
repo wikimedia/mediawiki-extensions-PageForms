@@ -98,19 +98,25 @@
 	pf.ComboBoxInput.prototype.bindEvents = function() {
 
 		this.$input.blur(() => {
-			const presentLabel = this.$input.val().trim();
-			const selectedLabel = this.$input.attr('data-label').trim();
-			if (presentLabel !== selectedLabel && this.config['existingvaluesonly']) {
-				//Disallows non-existing value
-				this.setValueAndLabel("", "");
-			} else if (presentLabel !== selectedLabel) {
-				//Update change to non-existing value
-				this.setValueAndLabel(presentLabel, presentLabel);
-				this.adjustWidth();
-			} else {
-				// Just resize input according to the value
-				this.adjustWidth();
-			}
+			// A remote autocomplete lookup may still be in action when Tab moves
+			// focus away. Wait for it to settle before judging whether the typed
+			// value is an existing one; otherwise a valid value is cleared merely
+			// because the response had not arrived yet.
+			$.when( this.pendingValuesPromise ).always( () => {
+				const presentLabel = this.$input.val().trim();
+				const selectedLabel = this.$input.attr('data-label').trim();
+				if (presentLabel !== selectedLabel && this.config['existingvaluesonly'] && !this.itemFound) {
+					//Disallows non-existing value
+					this.setValueAndLabel("", "");
+				} else if (presentLabel !== selectedLabel) {
+					//Update change to non-existing value
+					this.setValueAndLabel(presentLabel, presentLabel);
+					this.adjustWidth();
+				} else {
+					// Just resize input according to the value
+					this.adjustWidth();
+				}
+			} );
 		});
 
 		this.$input.focus( () => {
@@ -160,6 +166,7 @@
 		}
 
 		this.itemFound = false;
+		this.pendingValuesPromise = null;
 		if (this.config.autocompletedatatype !== undefined) {
 			let data_source = this.config.autocompletesettings,
 				data_type = this.config.autocompletedatatype;
@@ -230,8 +237,14 @@
 					if (Data.pfautocomplete !== undefined) {
 						Data = Data.pfautocomplete;
 						if (Data.length == 0) {
+							// All "no matches" placeholders below use "data: null" on
+							// purpose: ComboBoxInputWidget#onMenuItemsChange looks up an
+							// item by data === getValue() and selects/highlights it even
+							// when disabled. A placeholder matching the current value
+							// would be selected and make the menu swallow the next Tab
+							// keypress instead of moving focus.
 							values.push({
-								data: self.getHiddenInputValue(),
+								data: null,
 								label: mw.message('pf-autocomplete-no-matches').text(),
 								disabled: true
 							});
@@ -253,7 +266,7 @@
 						}
 					} else {
 						values.push({
-							data: self.getHiddenInputValue(),
+							data: null,
 							label: mw.message('pf-autocomplete-no-matches').text(),
 							disabled: true
 						});
@@ -261,6 +274,9 @@
 					self.setOptions(values);
 				}
 			});
+			// Track the in-action request so blur can wait for itemFound to be
+			// resolved (see bindEvents).
+			this.pendingValuesPromise = apiRequest;
 		} else {
 			// Autocompletedatatype undefined
 			if (dep_on === null) {
@@ -363,7 +379,7 @@
 						success: function(response) {
 							if ( response.error !== undefined || response.pfautocomplete.length == 0 ) {
 								values.push({
-									data: self.getHiddenInputValue(),
+									data: null,
 									label: mw.message('pf-autocomplete-no-matches').text(),
 									disabled: true
 								});
@@ -422,7 +438,7 @@
 				} else {
 					// this condition will come when the wrong parameters are used in form definition
 					values.push({
-						data: self.getHiddenInputValue(),
+						data: null,
 						label: mw.message('pf-autocomplete-no-matches').text(),
 						disabled: true
 					});
@@ -430,7 +446,7 @@
 			}
 			if (values.length == 0) {
 				values.push({
-					data: self.getHiddenInputValue(),
+					data: null,
 					label: mw.message('pf-autocomplete-no-matches').text(),
 					disabled: true
 				});
@@ -572,6 +588,16 @@
 		this.$input.attr("data-input-id", inputId);
 		this.setValueAndLabel(inputVal, inputLabel);
 		this.adjustWidth();
+		// The user explicitly picked an existing value, so mark it as found.
+		// Otherwise a blur triggered by Tab could clear an existingvaluesonly
+		// field because the typed search term never equals the chosen label.
+		this.itemFound = true;
+		// Abort an in-action remote lookup so a late response cannot re-render
+		// the menu and discard the value just chosen.
+		if ( apiRequest !== null ) {
+			apiRequest.abort();
+			apiRequest = null;
+		}
 	};
 
 	/**
