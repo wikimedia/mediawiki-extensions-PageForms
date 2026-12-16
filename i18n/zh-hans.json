@@ -341,5 +341,8 @@
 	"pf-blankexturl": "空白的外部URL值。",
 	"pf-externalpageempty": "外部页面不含有内容。",
 	"pf-externalpagebadjson": "无法解析外部页面内的JSON。",
-	"pf-automatic-rename": "根据页面名称公式自动重命名"
+	"pf-automatic-rename": "根据页面名称公式自动重命名",
+	"pf-expand-all-collapsed": "展开表单所有折叠部分",
+	"pf-formdefinition-no-template-name": "错误：每个“for template”标签中都必须指定模板名称。",
+	"pf-formdefinition-end-template-params": "表单定义错误：“end template”标签不能包含任何额外参数。"
 }
