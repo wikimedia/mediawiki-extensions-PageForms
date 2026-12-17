@@ -52,6 +52,7 @@
 	"apihelp-pfautoedit-param-target": "Der Name der Seite, die erstellt oder bearbeitet werden soll",
 	"apihelp-pfautoedit-param-query": "Die Zeichenfolge der Abfrage",
 	"apihelp-pfautoedit-param-preload": "Der Name der Seite, die vorab in das Formular geladen werden soll.",
+	"apihelp-pfautoedit-param-isautoedit": "Ob es sich hierbei tatsächlich um eine automatische Bearbeitung handelt, die von den Funktionen #autoedit oder #autoedit_rating aufgerufen wird",
 	"createproperty": "Attribut erstellen",
 	"pf-createproperty-with-name": "Attribut erstellen: $1",
 	"pf_createproperty_allowedvalsinput": "Um nur bestimmte Werte zuzulassen, {{#FORMAL:gib|geben Sie}} diese bitte in Form einer kommagetrennten Liste an (falls ein Wert ein Komma enthält, {{#FORMAL:musst du|müssen Sie}} es durch „\\,“ ersetzen):",

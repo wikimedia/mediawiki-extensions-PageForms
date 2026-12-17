@@ -34,6 +34,7 @@
 	"apihelp-pfautoedit-param-target": "Magaca bogga la abuurayo ama la tafatirayo",
 	"apihelp-pfautoedit-param-query": "Xarigga weydiinta",
 	"apihelp-pfautoedit-param-preload": "Magaca bogga horay loogu shubayo foomka",
+	"apihelp-pfautoedit-param-isautoedit": "In tani dhab ahaantii tahay tafatir otomaatig ah oo laga soo wacay shaqooyinka #autoedit ama #autoedit_rating",
 	"createproperty": "Abuur hanti",
 	"pf-createproperty-with-name": "Abuur hanti: $1",
 	"pf_createproperty_allowedvalsinput": "Si aad u oggolaato qiimayaal gaar ah oo keliya, geli liiska qiimayaasha oo ku kala saar hakadyo (haddii qiime uu leeyahay hakad, ku beddel \"\\,\"):",
