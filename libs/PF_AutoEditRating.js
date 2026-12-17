@@ -36,18 +36,18 @@
 				}
 			}, // function to be called if the request succeeds
 			error: function( jqXHR ) {
-					const result = jQuery.parseJSON( jqXHR.responseText );
-					let text = result.responseText;
+				const result = jQuery.parseJSON( jqXHR.responseText );
+				let text = result.responseText;
 
-					for ( let i = 0; i < result.errors.length; i++ ) {
-						text += ' ' + result.errors[ i ].message;
-					}
+				for ( let i = 0; i < result.errors.length; i++ ) {
+					text += ' ' + result.errors[ i ].message;
+				}
 
-					$jresult.empty()
-						.append( text );
-					$jresult.removeClass( 'autoedit-result-wait' )
-						.addClass( 'autoedit-result-error' );
-				} // function to be called if the request fails
+				$jresult.empty()
+					.append( text );
+				$jresult.removeClass( 'autoedit-result-wait' )
+					.addClass( 'autoedit-result-error' );
+			} // function to be called if the request fails
 		} );
 	}
 
@@ -59,13 +59,13 @@
 		const $jautoedit = $jtrigger.closest( '.autoedit' );
 		const $jeditdata = $jautoedit.find( 'form.autoedit-data' );
 		$jeditdata.find( '#ratingInput' )
-			.attr( "value", value );;
+			.attr( 'value', value );
 		const targetpage = $jeditdata.find( 'input[name=target]' )
 			.val();
 		const confirmEdit = $jeditdata.hasClass( 'confirm-edit' );
 		if ( confirmEdit ) {
 			OO.ui.confirm( mw.msg( 'pf_autoedit_confirm', targetpage ) )
-				.done( (confirmed) => {
+				.done( ( confirmed ) => {
 					if ( confirmed ) {
 						sendData( $jtrigger );
 					}
