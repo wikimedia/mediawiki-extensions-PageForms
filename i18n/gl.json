@@ -41,6 +41,7 @@
 	"apihelp-pfautoedit-param-target": "O nome da páxina a crear ou editar",
 	"apihelp-pfautoedit-param-query": "A cadea de consulta",
 	"apihelp-pfautoedit-param-preload": "O nome dunha páxina a precargar no formulario",
+	"apihelp-pfautoedit-param-isautoedit": "Indica se isto é realmente unha edición automática, chamada desde as funcións «#autoedit» ou «#autoedit_rating»",
 	"createproperty": "Crear unha propiedade",
 	"pf-createproperty-with-name": "Crear a propiedade: $1",
 	"pf_createproperty_allowedvalsinput": "Para permitir só certos valores, escribe a lista de valores separados por comas (se un valor contén unha coma, cámbiaa por «\\,»):",
