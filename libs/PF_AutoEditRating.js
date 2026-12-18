@@ -69,11 +69,11 @@
 					if ( confirmed ) {
 						sendData( $jtrigger );
 					}
-				} )
+				} );
 		} else {
 			sendData( $jtrigger );
 		}
-	};
+	}
 
 	jQuery.fn.applyRatingInput = function( fromCalendar ) {
 		const starWidth = $( this )
@@ -117,7 +117,7 @@
 			.each( function() {
 				$( this )
 					.applyRatingInput();
-			} )
+			} );
 	} );
 
 }( jQuery, mediaWiki ) );
