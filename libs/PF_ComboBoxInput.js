@@ -315,8 +315,7 @@
 					if (Array.isArray(data) || typeof data == 'object') {
 						for (const key in data) {
 							const optionVal = (arrayType == 'indexed') ? data[key] : key;
-							const optionLabel = data[key].replace(/</g, '&lt;')
-								.replace(/>/g, '&gt;');
+							const optionLabel = data[key];
 							if (optionLabel == curValue) {
 								self.itemFound = true;
 							}
