@@ -923,8 +923,16 @@ END;
 			global $wgTitle;
 			$this->mPageTitle = $wgTitle;
 		} elseif ( $page_name === '' || $page_name === null ) {
-			$this->mPageTitle = Title::newFromText(
-				$request->getVal( 'namespace' ) . ":Page Forms permissions test" );
+			$namespace = (string)$request->getVal( 'namespace' );
+			if ( $namespace === '' && $page_name_formula !== null ) {
+				// The page name formula can set the namespace itself, as in
+				// "Paper:<Paper[Title]>"; test the namespace the page will be in.
+				$formulaTitle = Title::newFromText( preg_replace( '/<[^>]*>/', 'X', $page_name_formula ) );
+				if ( $formulaTitle ) {
+					$namespace = $formulaTitle->getNsText();
+				}
+			}
+			$this->mPageTitle = Title::newFromText( $namespace . ':Page Forms permissions test' );
 		} else {
 			$this->mPageTitle = Title::newFromText( $page_name );
 		}
