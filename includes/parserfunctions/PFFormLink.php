@@ -226,6 +226,16 @@ class PFFormLink {
 			$link_url = str_replace( ' ', '_', $link_url );
 		}
 		$hidden_inputs = "";
+		if ( $inLinkType == 'button' && strpos( $link_url, '?' ) !== false ) {
+			// A form sent with GET replaces the query string of its
+			// "action" URL with its own inputs, so the values in that
+			// query string (such as "title" with URLs like
+			// "index.php?title=...", or "form" and "target") have to
+			// be sent as hidden inputs too.
+			[ $link_url, $urlQueryString ] = explode( '?', $link_url, 2 );
+			parse_str( $urlQueryString, $urlQueryArr );
+			$inQueryArr = array_merge( $urlQueryArr, $inQueryArr );
+		}
 		if ( !empty( $inQueryArr ) ) {
 			// Special handling for the buttons - query string
 			// has to be turned into hidden inputs.
