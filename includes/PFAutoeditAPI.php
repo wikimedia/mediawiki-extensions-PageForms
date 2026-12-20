@@ -12,6 +12,7 @@ use MediaWiki\Html\Html;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Revision\RevisionRecord;
+use MediaWiki\Status\Status;
 use MediaWiki\Title\Title;
 
 /**
@@ -563,7 +564,7 @@ class PFAutoeditAPI extends ApiBase {
 
 			case EditPage::AS_PARSE_ERROR:
 				// Can't parse content
-				throw new MWException( $status->getHTML() );
+				throw new MWException( Status::wrap( $status )->getHTML() );
 
 			case EditPage::AS_SUCCESS_NEW_ARTICLE:
 				// Article successfully created
@@ -704,7 +705,7 @@ class PFAutoeditAPI extends ApiBase {
 			default:
 				// We don't recognize $status->value. Presumably this can only
 				// happen if some other extension set the value.
-				throw new MWException( $status->getHTML() );
+				throw new MWException( Status::wrap( $status )->getHTML() );
 		}
 	}
 
