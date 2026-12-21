@@ -70,11 +70,19 @@ class PFFormInputParserFunction {
 			// Set param name and value.
 			if ( count( $elements ) > 1 ) {
 				$paramName = trim( $elements[0] );
+				$value = $elements[1];
+				// convertQueryString() decodes the "query string"
+				// value itself, after it has kept encoded
+				// ampersands as part of a value, so only decode
+				// the other values here.
+				if ( $paramName !== 'query string' ) {
+					$value = html_entity_decode( $value, ENT_QUOTES );
+				}
 				// Parse (and sanitize) parameter values.
 				// We call recursivePreprocess() and not
 				// recursiveTagParse() so that URL values will
 				// not be turned into links.
-				$value = trim( $parser->recursivePreprocess( html_entity_decode( $elements[1], ENT_QUOTES ) ) );
+				$value = trim( $parser->recursivePreprocess( $value ) );
 			} else {
 				$paramName = trim( $param );
 				$value = null;

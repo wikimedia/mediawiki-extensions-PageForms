@@ -213,7 +213,9 @@ class PFAutoEdit {
 	public static function convertQueryString( $queryString, $inQueryArr ) {
 		// Change HTML-encoded ampersands directly to URL-encoded
 		// ampersands, so that the string doesn't get split up on the '&'.
-		$queryString = str_replace( '&amp;', '%26', $queryString );
+		// This also covers "&#38;", which is what {{PAGENAME}} and
+		// similar magic words give for an "&" in a page name.
+		$queryString = preg_replace( '/&(amp|#0*38|#x0*26);/i', '%26', $queryString );
 		// "Decode" any other HTML tags.
 		$queryString = html_entity_decode( $queryString, ENT_QUOTES );
 		// next, replace  Foo[Bar] += Baz  with  Foo[Bar+] = Baz
