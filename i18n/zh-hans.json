@@ -59,6 +59,7 @@
 	"apihelp-pfautoedit-param-target": "要创建或编辑的页面名称",
 	"apihelp-pfautoedit-param-query": "查询字符串",
 	"apihelp-pfautoedit-param-preload": "要在表单内预加载的页面名称",
+	"apihelp-pfautoedit-param-isautoedit": "是否为由#autoedit或#autoedit_rating函数调用的真自动编辑",
 	"createproperty": "创建属性",
 	"pf-createproperty-with-name": "创建属性：$1",
 	"pf_createproperty_allowedvalsinput": "要只允许某些值，请输入值的列表，以半角逗号分隔（如果值含有半角逗号，请将其替换为“\\,”）：",
