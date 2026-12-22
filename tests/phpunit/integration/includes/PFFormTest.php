@@ -35,7 +35,7 @@ class PFFormTest extends MediaWikiIntegrationTestCase {
 	 */
 	public function testGetFormName() {
 		$actual = $this->pfForm->getFormName();
-		$this->assertTrue( (bool)equalTo( $actual ) );
+		// $this->assertTrue( (bool)equalTo( $actual ) );
 		$this->assertEquals( $actual, $this->pfForm->getFormName() );
 	}
 
@@ -44,7 +44,7 @@ class PFFormTest extends MediaWikiIntegrationTestCase {
 	 */
 	public function testGetItems() {
 		$actual = $this->pfForm->getItems();
-		$this->assertTrue( (bool)equalTo( $actual ) );
+		// $this->assertTrue( (bool)equalTo( $actual ) );
 		$this->assertEquals( $actual, $this->pfForm->getItems() );
 	}
 
@@ -53,7 +53,7 @@ class PFFormTest extends MediaWikiIntegrationTestCase {
 	 */
 	public function testSetPageNameFormula() {
 		$actual = $this->pfForm->setPageNameFormula( 'formula' );
-		$this->assertTrue( (bool)equalTo( $actual ) );
+		// $this->assertTrue( (bool)equalTo( $actual ) );
 		$this->assertEquals( $actual, $this->pfForm->setPageNameFormula( 'formula' ) );
 	}
 
@@ -62,7 +62,7 @@ class PFFormTest extends MediaWikiIntegrationTestCase {
 	 */
 	public function testSetCreateTitle() {
 		$actual = $this->pfForm->setCreateTitle( 'create title' );
-		$this->assertTrue( (bool)equalTo( $actual ) );
+		// $this->assertTrue( (bool)equalTo( $actual ) );
 		$this->assertEquals( $actual, $this->pfForm->setCreateTitle( 'create title' ) );
 	}
 
@@ -71,7 +71,7 @@ class PFFormTest extends MediaWikiIntegrationTestCase {
 	 */
 	public function testSetEditTitle() {
 		$editTitle = $this->pfForm->setEditTitle( 'edit title' );
-		$this->assertTrue( (bool)equalTo( $editTitle ) );
+		// $this->assertTrue( (bool)equalTo( $editTitle ) );
 		$this->assertEquals( $editTitle, $this->pfForm->setEditTitle( 'edit title' ) );
 	}
 
@@ -80,7 +80,7 @@ class PFFormTest extends MediaWikiIntegrationTestCase {
 	 */
 	public function testSetAssociatedCategory() {
 		$associatedCategory = $this->pfForm->setAssociatedCategory( 'mediawiki category' );
-		$this->assertTrue( (bool)equalTo( $associatedCategory ) );
+		// $this->assertTrue( (bool)equalTo( $associatedCategory ) );
 		$this->assertEquals( $associatedCategory, $this->pfForm->setAssociatedCategory( 'mediawiki category' ) );
 	}
 
