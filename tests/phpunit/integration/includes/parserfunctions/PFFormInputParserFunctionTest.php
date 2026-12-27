@@ -58,6 +58,24 @@ class PFFormInputParserFunctionTest extends MediaWikiIntegrationTestCase {
 		$this->assertSame( 'Test \' quotes " in title', $inputs['super_page'] ?? null );
 	}
 
+	public function testValuesDecodeCharacterReferencesFromTemplates(): void {
+		// {{PAGENAME}} gives "&#38;" for "&" and "&#39;" for "'".
+		$inputs = $this->getHiddenInputs(
+			'{{#forminput:form=Test|Foo[Page]={{PAGENAME}}|returnto={{FULLPAGENAME}}}}',
+			'PFFormInputTest & Co\'s page'
+		);
+
+		$this->assertSame( 'PFFormInputTest & Co\'s page', $inputs['Foo[Page]'] ?? null );
+		$this->assertSame( 'PFFormInputTest & Co\'s page', $inputs['returnto'] ?? null );
+	}
+
+	public function testValuesDoNotExpandEscapedWikitext(): void {
+		$inputs = $this->getHiddenInputs( '{{#forminput:form=Test'
+			. '|Foo[Name]=&#123;&#123;PAGENAME&#125;&#125;}}' );
+
+		$this->assertSame( '{{PAGENAME}}', $inputs['Foo[Name]'] ?? null );
+	}
+
 	public function testConvertQueryStringKeepsEncodedAmpersands(): void {
 		$this->assertSame(
 			[ 'Foo' => [ 'A' => 'Tom & Jerry', 'B' => 'Tom & Jerry', 'C' => 'Tom & Jerry', 'D' => 'x' ] ],
