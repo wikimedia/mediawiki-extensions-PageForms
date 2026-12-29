@@ -57,6 +57,7 @@ leaflet:
   dest:
     package/dist/leaflet.js: .
     package/dist/leaflet.css: .
+    package/dist/images: .
     package/LICENSE: .
     package/README.md: .
     package/CHANGELOG.md: .
