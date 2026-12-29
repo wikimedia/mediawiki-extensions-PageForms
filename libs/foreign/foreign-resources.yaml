@@ -24,7 +24,7 @@ jstree:
   authors: Ivan Bozhanov
   version: 3.3.17
   purl: pkg:npm/jstree@3.3.17
-  type: doc-only
+  type: tar
   src: https://registry.npmjs.org/jstree/-/jstree-3.3.17.tgz
   integrity: sha512-V0Pl1B6BIaxHUQMiWkol37QlhlBKoZA9RUeUmm95+UnV2QeZsj2QP1sOQl/m2EIOyZXOOxOHvR0SYZLSDC7EFw==
   dest:
