@@ -1,5 +1,7 @@
 <?php
 
+use MediaWiki\Request\FauxRequest;
+
 /**
  * @group PageForms
  * @group PF
@@ -107,6 +109,37 @@ class PFAutoeditAPITest extends MediaWikiIntegrationTestCase {
 			],
 			$data
 		);
+	}
+
+	/**
+	 * @covers \PFAutoeditAPI::getRequestData
+	 */
+	public function testGetRequestDataKeepsOnlyStringsAndArrays(): void {
+		$options = [
+			'form' => 'Person',
+			'target' => 'John Doe',
+			'preload' => true,
+			'blankTarget' => false,
+			'missing' => null,
+			'Person' => [ 'Name' => 'John Doe' ],
+		];
+
+		$data = PFAutoeditAPI::getRequestData( $options );
+		$this->assertSame(
+			[
+				'form' => 'Person',
+				'target' => 'John Doe',
+				'Person' => [ 'Name' => 'John Doe' ],
+			],
+			$data
+		);
+
+		// Every value must be able to go through the Unicode normalization
+		// of WebRequest::getValues(), which only accepts strings.
+		$values = ( new FauxRequest( $data ) )->getValues();
+		array_walk_recursive( $values, function ( $value ) {
+			$this->assertIsString( $value );
+		} );
 	}
 
 }

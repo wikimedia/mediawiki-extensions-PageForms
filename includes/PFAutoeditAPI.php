@@ -108,6 +108,25 @@ class PFAutoeditAPI extends ApiBase {
 	}
 
 	/**
+	 * Returns the options that can go into the request that
+	 * PFFormPrinter::formHTML() reads the form data from.
+	 *
+	 * Some options are internal flags set to true or false (such as
+	 * 'preload' and 'blankTarget'), but WebRequest::getValues() passes
+	 * every value through Unicode normalization, which only accepts
+	 * strings. So keep only the strings and arrays, like in a real
+	 * web request.
+	 *
+	 * @param array $options
+	 * @return array
+	 */
+	public static function getRequestData( array $options ): array {
+		return array_filter( $options, static function ( $value ) {
+			return is_string( $value ) || is_array( $value );
+		} );
+	}
+
+	/**
 	 * Returns the HTTP status
 	 *
 	 * 200 - ok
@@ -994,7 +1013,7 @@ class PFAutoeditAPI extends ApiBase {
 			// Spoof request for PFFormPrinter::formHTML().
 			$context = new DerivativeContext( $this->getContext() );
 			$session = $this->getRequest()->getSession();
-			$context->setRequest( new FauxRequest( $this->mOptions, true, $session ) );
+			$context->setRequest( new FauxRequest( self::getRequestData( $this->mOptions ), true, $session ) );
 			// Call PFFormPrinter::formHTML() to get at the form
 			// HTML of the existing page.
 			[ $formHTML, $targetContent, $form_page_title, $generatedTargetNameFormula, $formParserOutput ] =
@@ -1033,7 +1052,7 @@ class PFAutoeditAPI extends ApiBase {
 			// Spoof request for PFFormPrinter::formHTML().
 			$context = new DerivativeContext( $this->getContext() );
 			$session = $this->getRequest()->getSession();
-			$context->setRequest( new FauxRequest( $this->mOptions, true, $session ) );
+			$context->setRequest( new FauxRequest( self::getRequestData( $this->mOptions ), true, $session ) );
 			[ $formHTML, $targetContent, $generatedFormName, $generatedTargetNameFormula, $formParserOutput ] =
 				$wgPageFormsFormPrinter->formHTML(
 					$context, $formContent, $isFormSubmitted, $pageExists,
