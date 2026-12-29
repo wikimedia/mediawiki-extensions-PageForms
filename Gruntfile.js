@@ -10,11 +10,11 @@ module.exports = function (grunt) {
 				fix: grunt.option( 'fix' )
 			},
 			all: [
-				'**/*.{js,json}',
+				'**/*.{js,json,yaml}',
 				'!node_modules/**',
 				'!vendor/**',
-				'!libs/foreign/foreign-resources.cdx.json',
-				'!libs/foreign/**'
+				'!libs/foreign/**',
+				'libs/foreign/foreign-resources.*'
 			]
 		},
 		banana: {

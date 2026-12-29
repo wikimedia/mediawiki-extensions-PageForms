@@ -10,13 +10,13 @@ fullcalendar:
   src: https://registry.npmjs.org/fullcalendar/-/fullcalendar-3.10.5.tgz
   integrity: sha512-JGWpECKgza/344bbF5QT0hBJpx04DZ/7QGPlR1ZbAwrG6Yz6mWEkQd+NnZUh1sK6HCBIPnPRW2x53aJxeLGvvQ==
   dest:
-    package/dist/fullcalendar.js:
-    package/dist/fullcalendar.css:
-    package/dist/locale-all.js:
-    package/LICENSE.txt:
-    package/README.md:
-    package/CONTRIBUTING.md:
-    package/CHANGELOG.md:
+    package/dist/fullcalendar.js: .
+    package/dist/fullcalendar.css: .
+    package/dist/locale-all.js: .
+    package/LICENSE.txt: .
+    package/README.md: .
+    package/CONTRIBUTING.md: .
+    package/CHANGELOG.md: .
 
 jstree:
   license: MIT
@@ -28,9 +28,9 @@ jstree:
   src: https://registry.npmjs.org/jstree/-/jstree-3.3.17.tgz
   integrity: sha512-V0Pl1B6BIaxHUQMiWkol37QlhlBKoZA9RUeUmm95+UnV2QeZsj2QP1sOQl/m2EIOyZXOOxOHvR0SYZLSDC7EFw==
   dest:
-    package/dist/jstree.js:
-    package/LICENSE-MIT:
-    package/README.md:
+    package/dist/jstree.js: .
+    package/LICENSE-MIT: .
+    package/README.md: .
 
 rater-js:
   license: MIT
@@ -42,8 +42,8 @@ rater-js:
   src: https://registry.npmjs.org/rater-js/-/rater-js-2.0.0.tgz
   integrity: sha512-anpVX11HaRrCRDEatfFJ3tcKaRflA3z/clE3Y+g2LQMf7U7ZxkaIaFiM2jOcz3btFyahmpk0IDyb0hIeYg/RJQ==
   dest:
-    package/dist/rater-js.iife.min.js:
-    package/LICENSE:
+    package/dist/rater-js.iife.min.js: .
+    package/LICENSE: .
 
 leaflet:
   license: BSD-2-Clause
@@ -55,11 +55,11 @@ leaflet:
   src: https://registry.npmjs.org/leaflet/-/leaflet-1.1.0.tgz
   integrity: sha512-JK2bT5tZnLQlNuLa8pjOvUC/c/t4MfXBPZyrNK3C1BBxfX1rMHxFC2DvVCNd8esRjDtEddnwSTlv54sC5gvtMQ==
   dest:
-    package/dist/leaflet.js:
-    package/dist/leaflet.css:
-    package/LICENSE:
-    package/README.md:
-    package/CHANGELOG.md:
+    package/dist/leaflet.js: .
+    package/dist/leaflet.css: .
+    package/LICENSE: .
+    package/README.md: .
+    package/CHANGELOG.md: .
 
 select2:
   license: MIT
@@ -71,8 +71,8 @@ select2:
   src: https://registry.npmjs.org/select2/-/select2-4.0.13.tgz
   integrity: sha512-1JeB87s6oN/TDxQQYCvS5EFoQyvV6eYMZZ0AeA4tdFDYWN3BAGZ8npr17UBFddU0lgAt3H0yjX3X6/ekOj1yjw==
   dest:
-    package/dist/js/select2.full.js:
-    package/dist/css/select2.css:
+    package/dist/js/select2.full.js: .
+    package/dist/css/select2.css: .
 
 jspreadsheet:
   license: MIT
@@ -84,9 +84,9 @@ jspreadsheet:
   src: https://registry.npmjs.org/jspreadsheet-ce/-/jspreadsheet-ce-4.6.0.tgz
   integrity: sha512-kLDO+PmwLmpDj0ltCKwBLXGN4eZV3zyt/MWAmWtA8zl8oonrYg53Z1eChaXWFrMwGNnu1DqgChBfPppa5XYZjg==
   dest:
-    package/dist/jexcel.js:
-    package/dist/jexcel.css:
-    package/README.md:
+    package/dist/jexcel.js: .
+    package/dist/jexcel.css: .
+    package/README.md: .
 
 jsuites:
   license: MIT
@@ -98,10 +98,10 @@ jsuites:
   src: https://registry.npmjs.org/jsuites/-/jsuites-4.17.7.tgz
   integrity: sha512-qxR9bXsrN2a5nz1hhJjBwKafIg/dFVJY3AZbm1Idvo6rI98t8tlH9oIZVr6nNMGisVbD44HNtLr1juYHlsXpmg==
   dest:
-    package/dist/jsuites.js:
-    package/dist/jsuites.css:
-    package/LICENSE:
-    package/README.md:
+    package/dist/jsuites.js: .
+    package/dist/jsuites.css: .
+    package/LICENSE: .
+    package/README.md: .
 
 jquery.mousewheel:
   license: MIT
@@ -113,10 +113,10 @@ jquery.mousewheel:
   src: https://registry.npmjs.org/jquery-mousewheel/-/jquery-mousewheel-3.1.13.tgz
   integrity: sha512-GXhSjfOPyDemM005YCEHvzrEALhKDIswtxSHSR2e4K/suHVJKJxxRCGz3skPjNxjJjQa9AVSGGlYjv1M3VLIPg==
   dest:
-    package/jquery.mousewheel.js:
-    package/LICENSE.txt:
-    package/README.md:
-    package/ChangeLog.md:
+    package/jquery.mousewheel.js: .
+    package/LICENSE.txt: .
+    package/README.md: .
+    package/ChangeLog.md: .
 
 sortablejs:
   license: MIT
@@ -128,4 +128,4 @@ sortablejs:
   src: https://registry.npmjs.org/sortablejs/-/sortablejs-1.15.7.tgz
   integrity: sha512-Kk8wLQPlS+yi1ZEf48a4+fzHa4yxjC30M/Sr2AnQu+f/MPwvvX9XjZ6OWejiz8crBsLwSq8GHqaxaET7u6ux0A==
   dest:
-    package/Sortable.js:
+    package/Sortable.js: .
