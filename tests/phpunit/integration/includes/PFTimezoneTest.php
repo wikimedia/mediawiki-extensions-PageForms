@@ -61,8 +61,11 @@ class PFTimezoneTest extends MediaWikiIntegrationTestCase {
 		$this->assertSame( $serverTimezone, date_default_timezone_get() );
 		$this->assertStringEndsWith( ' HST', $actual );
 
-		$parsed = new DateTimeImmutable(
-			substr( $actual, 0, 19 ), new DateTimeZone( 'Pacific/Honolulu' )
+		// formatTime() does not zero-pad the month or day, so strip the
+		// " HST" suffix rather than taking a fixed 19 characters, which
+		// would leave a trailing "H" that DateTime parses as a timezone.
+		$parsed = DateTimeImmutable::createFromFormat(
+			'Y-n-j H:i:s', substr( $actual, 0, -4 ), new DateTimeZone( 'Pacific/Honolulu' )
 		);
 		$this->assertLessThanOrEqual( 2, abs( $parsed->getTimestamp() - time() ) );
 	}

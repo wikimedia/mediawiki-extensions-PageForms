@@ -412,6 +412,14 @@ class PFAutoeditAPI extends ApiBase {
 	 * Sets the output HTML as the module's result
 	 */
 	protected function setResultFromOutput() {
+		// Special:FormEdit also runs this module, and then prints the
+		// page itself. Rendering the page here as well would run the
+		// BeforePageDisplay hook twice, so anything that its handlers add
+		// to the page (like a notice box) would show up twice.
+		if ( $this->getMain()->getModule() !== $this ) {
+			return;
+		}
+
 		// turn on output buffering
 		ob_start();
 
