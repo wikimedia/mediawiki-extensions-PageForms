@@ -144,6 +144,58 @@
 	};
 
 	/**
+	 * Build the pfautocomplete API URL for a remote autocompletion source.
+	 *
+	 * @param {string} curValue Current value / search term
+	 * @return {string}
+	 */
+	pf.ComboBoxInput.prototype.buildRemoteAutocompleteUrl = function( curValue ) {
+		let data_source = this.config.autocompletesettings,
+			my_server = mw.util.wikiScript( 'api' );
+		const data_type = this.config.autocompletedatatype;
+
+		if ( data_type === 'cargo field' ) {
+			const table_and_field = data_source.split('|');
+			my_server += "?action=pfautocomplete&format=json&cargo_table=" + table_and_field[0] + "&cargo_field=" + table_and_field[1] + "&substr=" + curValue;
+			if ( table_and_field.length > 2 ) {
+				my_server += '&cargo_where=' + table_and_field[2];
+			}
+		} else {
+			if ( data_type === 'wikidata' ) {
+				// Support for getting query values from an existing field in
+				// the form (see setValues()).
+				const terms = data_source.split( "&" );
+				terms.forEach( (element) => {
+					const subTerms = element.split( "=" );
+					const matches = subTerms[1].match( /\[(.*?)\]/ );
+					if ( matches ) {
+						const dep_value = $( '[name="' + subTerms[1] + '"]' ).val();
+						if ( dep_value && dep_value.trim().length ) {
+							data_source = data_source.replace( subTerms[1], dep_value );
+						}
+						return;
+					}
+				} );
+				data_source = encodeURIComponent( data_source );
+			}
+			my_server += "?action=pfautocomplete&format=json&" + data_type + "=" + data_source + "&substr=" + curValue;
+
+			// Mapping property (Semantic MediaWiki)
+			const mappingProperty = this.$input.attr('mappingproperty');
+			if (typeof mappingProperty !== 'undefined' && mappingProperty !== false) {
+				my_server += "&mappingproperty=" + mappingProperty;
+			}
+			// Mapping template (exclusive to autocompletion?)
+			const mappingTemplate = this.$input.attr('mappingtemplate');
+			if (typeof mappingTemplate !== 'undefined' && mappingTemplate !== false) {
+				my_server += "&mappingtemplate=" + mappingTemplate;
+			}
+		}
+
+		return my_server;
+	};
+
+	/**
 	 * Sets the values for combobox
 	 *
 	 * @param {boolean} showAllValues
@@ -183,45 +235,7 @@
 				return;
 			}
 
-			my_server = mw.util.wikiScript( 'api' );
-			// Cargo field, wikidata, ...
-			if (data_type === 'cargo field') {
-				const table_and_field = data_source.split('|');
-				my_server += "?action=pfautocomplete&format=json&cargo_table=" + table_and_field[0] + "&cargo_field=" + table_and_field[1] + "&substr=" + curValue;
-				if ( table_and_field.length > 2 ) {
-					my_server += '&cargo_where=' + table_and_field[2];
-				}
-			} else {
-				if ( data_type === 'wikidata' ) {
-					// Support for getting query values from an existing field in the form
-					const terms = data_source.split( "&" );
-					terms.forEach( (element) => {
-						const subTerms = element.split( "=" );
-						const matches = subTerms[1].match( /\[(.*?)\]/ );
-						if ( matches ) {
-							const dep_value = $( '[name="' + subTerms[1] + '"]' ).val();
-							if ( dep_value && dep_value.trim().length ) {
-								data_source = data_source.replace( subTerms[1], dep_value );
-							}
-							return;
-						}
-					} );
-					data_source = encodeURIComponent( data_source );
-				}
-				my_server += "?action=pfautocomplete&format=json&" + data_type + "=" + data_source + "&substr=" + curValue;
-
-				// Mapping property (Semantic MediaWiki)
-				const mappingProperty = this.$input.attr('mappingproperty');
-				if (typeof mappingProperty !== 'undefined' && mappingProperty !== false) {
-					my_server += "&mappingproperty=" + mappingProperty;
-				}
-				// Mapping template (exclusive to autocompletion?)
-				const mappingTemplate = this.$input.attr('mappingtemplate');
-				if (typeof mappingTemplate !== 'undefined' && mappingTemplate !== false) {
-					my_server += "&mappingtemplate=" + mappingTemplate;
-				}
-
-			}
+			my_server = this.buildRemoteAutocompleteUrl( curValue );
 
 			apiRequest = $.ajax({
 				url: my_server,
