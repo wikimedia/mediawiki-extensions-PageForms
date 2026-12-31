@@ -4,7 +4,8 @@
 			"AnakngAraw",
 			"DannyS712",
 			"Leeheonjin",
-			"Sky Harbor"
+			"Sky Harbor",
+			"Jojit fb"
 		]
 	},
 	"pageforms-desc": "Mga pormularyo para sa paggawa ng mga dagdag at pagbabago sa dato hinggil sa kahulugan ng salita (semantiko)",
@@ -50,7 +51,7 @@
 	"pf_forminputs_size": "Ang sukat ng hanay ng tekstong ito, na mga nakapanitik",
 	"pf_forminputs_maxlength": "Ang pinakamataas na pinahihintulutang haba ng teksto sa patlang na ito",
 	"pf_forminputs_placeholder": "Ang tekstong pantulong na lumilitaw sa loob ng lahok magpahanggang sa lagitikin ito ng tagagamit",
-	"pf_forminputs_uploadable": "Maglagay ng isang kawing na \"Ikarga ang talaksan\" na kasunod ng pagpapasok na ito",
+	"pf_forminputs_uploadable": "Maglagay ng isang link na \"Ikarga ang talaksan\" na kasunod ng pagpapasok na ito",
 	"pf_forminputs_defaultfilename": "Ang likas na nakatakdang pangalan ng talaksan para sa pagkakargang papaitaas ng mga talaksan",
 	"pf_forminputs_rows": "Ang bilang ng mga hilerang ito para sa pagpapasok na ito",
 	"pf_forminputs_cols": "Ang bilang ng mga haligi para sa pagpapasok na ito",
